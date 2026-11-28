@@ -28,7 +28,8 @@ FILES = [
     ("scripts/presets.py", "python"), ("scripts/one_take.py", "python"),
     ("scripts/gen_features.py", "python"), ("scripts/gpt_actions_server.py", "python"),
     ("scripts/gen_lib.py", "python"),
-    ("src/art.js", "js"), ("src/index.jsx", "js"), ("src/Root.jsx", "js"),
+    ("src/art.js", "js"), ("src/captions-draw.js", "js"), ("src/index.jsx", "js"), ("src/Root.jsx", "js"),
+    ("scripts/smoke-frame.mjs", "js"),
     ("example/script.json", "json"),
 ]
 COMMENT = {"bash": "#", "python": "#", "js": "//", "json": "//"}

@@ -2,6 +2,23 @@
 
 All notable changes to code-video-studio. Format: `## [version] — date`.
 
+## [1.1.0] — 2026-11-28
+
+Synced on-screen captions (per-video toggle) + full-detailing scene builder — user rule 28 Nov 2026, proven by the rebuilt Sher-Chuha demo v2 (64.3 s, 1080×1920 60 fps, Fenrir voice, check.mjs + qa.py PASS, 12 frames visually verified).
+
+### Added
+- Word-synced burned-in captions, style "pill-amber" (deep-indigo pill + amber border; spoken words cream, active word amber + glow + pop + underline) — new `src/captions-draw.js`, wired into `scripts/render_node.mjs` (toggle `timeline.json captions.enabled`), bundled Noto Sans Devanagari TTFs in `assets/fonts/`
+- Captions are a PER-VIDEO TOGGLE (default OFF — zero-text story reels stay zero-text); `scripts/check.mjs` is toggle-aware (ON → words.json must exist + cover timeline; OFF → zero text expected); `scripts/captions.py` first-phrase floor at `segs[0].t0`
+- Full-detailing scene builder in `src/art.js`: `trees()` (2 parallax layers, trunk + 3-layer canopy + hanging vine), `bushesFlowers()` (bushes + 16 swaying 5-petal flowers), `fallingLeaves()`, `fireflies()` (night), 110 swaying grass blades + foreground tufts, `VEG` set-aware palettes (dawn/day/flash/night/gold); lion micro-detail (mane spikes, muzzle dots, nose shine, chest tuft, paw claws, ear inner, sleeping = closed eyes); mouse micro-detail (ear ring, pink nose, tapered tail, front paws, belly fur)
+- `scripts/smoke-frame.mjs` — render one frame + captions to PNG for visual checks
+- FEATURES.md: 1015 → 1045 features (928 DONE) — new "Scene detailing (full-detail jungle)" category (23) + 7 caption features; SKILL.md rule 6 / Phase 3 / Phase 5 / Phase 6 / Phase 7 updated; `lib.md` regenerated (37 files)
+- Claude master prompt (`~/workspace/code-video-studio/final-master-prompt.md`): new section 23 — synced on-screen text + full detailing (same rules, for the 19:40 Claude job)
+
+### Fixed
+- Caption leak: next phrase's first word no longer bleeds into the previous caption (count-based word assignment); long phrases auto-fit (62→44 px) instead of wrapping to 3 lines; first caption no longer appears before the voice starts (0.2 s lead-in)
+- Sleeping lion no longer stares with open eyes (closed-eye arcs when action = 'sleep')
+- `@napi-rs/canvas` has no `registerFont` — renderer now uses `GlobalFonts.registerFromPath()` + `loadSystemFonts()`
+
 ## [1.0.0] — 2026-11-28
 
 First release — Muse's own version (built from the master prompt, sections 1–22).

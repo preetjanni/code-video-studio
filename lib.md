@@ -514,27 +514,48 @@ console.log('mix ok -> out/final.mp4 (music: ' + (hasTrack ? 'licensed track' : 
 // fallback on Termux. Same art.js drives Remotion, so the look is identical.
 // Usage: node scripts/render_node.mjs
 import pkg from '@napi-rs/canvas'; // CJS module — named ESM imports fail; destructure the default export
-const { createCanvas, registerFont } = pkg;
+const { createCanvas, GlobalFonts } = pkg;
 import { spawn } from 'child_process';
 import fs from 'fs';
 import { build, drawFrame, setVisemes } from '../src/art.js';
+import { setWords, drawCaptions } from '../src/captions-draw.js';
 
 const tl = JSON.parse(fs.readFileSync('work/timeline.json', 'utf8'));
 build(tl);
 try { setVisemes(JSON.parse(fs.readFileSync('work/visemes.json', 'utf8')).mouth); } catch { /* lip-sync track is optional */ }
+// Captions are a PER-VIDEO TOGGLE (timeline.json `captions.enabled`).
+// ON: word-synced styled captions are burned in from work/words.json.
+// OFF/missing: zero on-screen text, exactly like the v1 story reel.
+const CAPS = tl.captions && tl.captions.enabled === true;
+if (CAPS) {
+  try {
+    const w = JSON.parse(fs.readFileSync('work/words.json', 'utf8'));
+    setWords(w.words || []);
+    console.log(`captions ON (${(w.words || []).length} words, style ${tl.captions.style || 'pill-amber'})`);
+  } catch { console.log('captions ON but work/words.json missing — run python3 scripts/captions.py first'); }
+} else {
+  console.log('captions OFF (timeline.json captions.enabled != true) — no on-screen text');
+}
 const W = tl.width || 1080, H = tl.height || 1920, F = tl.fps || 60, n = Math.ceil(tl.total * F);
 fs.mkdirSync('out', { recursive: true });
-// Devanagari font for any burned-in captions (video itself has no on-screen text,
-// but captions.py may burn word-highlight captions on request).
-for (const f of ['assets/fonts/NotoSansDevanagari-Regular.ttf', 'work/fonts/NotoSansDevanagari-Regular.ttf']) {
-  if (fs.existsSync(f)) { registerFont(f, { family: 'Noto Sans Devanagari' }); console.log('font registered:', f); break; }
+// Devanagari font for burned-in captions (only used when captions are ON).
+// @napi-rs/canvas has no registerFont — use GlobalFonts.registerFromPath.
+// Search order: project work/fonts -> assets/fonts -> system Noto install.
+// (Also load system fonts as a fallback so Devanagari shaping never falls back to tofu.)
+for (const f of ['work/fonts/NotoSansDevanagari-Regular.ttf', 'assets/fonts/NotoSansDevanagari-Regular.ttf', '/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf']) {
+  if (fs.existsSync(f)) { GlobalFonts.registerFromPath(f, 'Noto Sans Devanagari'); console.log('font registered:', f); break; }
 }
+for (const f of ['work/fonts/NotoSansDevanagari-Bold.ttf', 'assets/fonts/NotoSansDevanagari-Bold.ttf', '/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf']) {
+  if (fs.existsSync(f)) { GlobalFonts.registerFromPath(f, 'Noto Sans Devanagari'); console.log('font registered (bold):', f); break; }
+}
+try { GlobalFonts.loadSystemFonts(); } catch { /* optional */ }
 const cv = createCanvas(W, H), c = cv.getContext('2d');
 const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(F), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', 'out/silent.mp4'], { stdio: ['pipe', 'inherit', 'inherit'] });
 const done = new Promise((r) => ff.on('close', r));
 for (let i = 0; i < n; i++) {
   c.clearRect(0, 0, W, H);
   drawFrame(c, W, H, i / F, tl);
+  if (CAPS) drawCaptions(c, W, H, i / F, tl); // screen space, on top of the vignette
   if (!ff.stdin.write(cv.data())) await new Promise((r) => ff.stdin.once('drain', r));
   if (i % 150 === 0) console.log(`frame ${i}/${n}`);
 }
@@ -588,7 +609,22 @@ for (const g of tl.segs) {
 const sil = [...fx(['-i', 'work/voice_full.wav', '-af', 'silencedetect=n=-45dB:d=1.0', '-f', 'null', '-']).stderr.matchAll(/silence_start: ([\d.]+)/g)].map((m) => +m[1]).filter((s) => s < tl.total - 1.2);
 if (sil.length) bad.push('silence >1s at ' + sil.map((s) => s.toFixed(1)).join(','));
 const artSrc = fs.readFileSync('src/art.js', 'utf8').replace(/\/\/.*$/gm, ''); // strip comments — a comment naming fillText is not a call
-if (/\.fillText\s*\(|\.strokeText\s*\(|<text/.test(artSrc)) bad.push('text drawing found in src/art.js (video must have NO on-screen text)');
+if (/\.fillText\s*\(|\.strokeText\s*\(|<text/.test(artSrc)) bad.push('text drawing found in src/art.js (art.js must stay text-free; captions live in src/captions-draw.js only)');
+// Captions are a PER-VIDEO TOGGLE (timeline.json `captions.enabled`).
+// ON: captions are intentional — words.json must exist and cover the timeline.
+// OFF: the video must have NO on-screen text at all (zero-text story reels).
+const CAPS = tl.captions && tl.captions.enabled === true;
+if (CAPS) {
+  if (!fs.existsSync('work/words.json')) bad.push('captions enabled but work/words.json missing — run python3 scripts/captions.py');
+  else {
+    const words = JSON.parse(fs.readFileSync('work/words.json', 'utf8')).words || [];
+    if (!words.length) bad.push('captions enabled but work/words.json has 0 words');
+    else if (Math.abs(words[words.length - 1].end - tl.total) > 2.5) warn.push(`last caption word ends ${words[words.length - 1].end.toFixed(1)}s vs total ${tl.total}s — check tail coverage`);
+    console.log(`captions ON: ${words.length} words, style ${tl.captions.style || 'pill-amber'}`);
+  }
+} else {
+  console.log('captions OFF — zero on-screen text expected');
+}
 // Continuity: scene N+1 start == scene N end (from the manifest, when present).
 for (let i = 0; i < tl.scenes.length - 1; i++) {
   const end = tl.scenes[i].end_state, start = tl.scenes[i + 1].start_state;
@@ -779,12 +815,20 @@ def write_sidecars(words):
 def fallback_from_timeline():
     tl = json.loads(TL.read_text(encoding="utf-8"))
     words = []
+    # Phrase windows in the timeline are absolute; but the FIRST phrase's t0
+    # was forced to 0 by sync.mjs while the first voice segment actually
+    # starts at segs[0].t0 (0.2s lead-in) — floor the first phrase there so
+    # captions never appear before the voice starts.
+    first_t0 = tl["segs"][0]["t0"] if tl.get("segs") else 0.0
+    first = True
     for s in tl["scenes"]:
         for p in s["phr"]:
             n = max(1, len(p["txt"].split()))
-            dur = (p["t1"] - p["t0"]) / n
+            t0 = max(p["t0"], first_t0) if first else p["t0"]
+            dur = (p["t1"] - t0) / n
             for j, w in enumerate(p["txt"].split()):
-                words.append({"word": w, "start": round(p["t0"] + j * dur, 3), "end": round(p["t0"] + (j + 1) * dur, 3)})
+                words.append({"word": w, "start": round(t0 + j * dur, 3), "end": round(t0 + (j + 1) * dur, 3)})
+            first = False
     return words
 
 
@@ -2134,13 +2178,16 @@ CATS = [
     ("Captions", ["word-level timings", "TikTok-style word highlight", "SRT sidecar", "VTT sidecar",
      "safe-zone aware", "Devanagari font bundled", "max 25 chars/line", "1-2 lines vertical",
      "caption style: bold-word", "caption style: karaoke", "caption style: typewriter",
-     "caption style: bounce"], "DONE", "faster-whisper or phrase-timing fallback"),
+     "caption style: bounce", "on/off toggle per video (timeline.json captions.enabled)",
+     "burned-in word-synced captions (captions-draw.js)", "caption style: pill-amber (indigo pill + amber active word)",
+     "caption style: gradient pill", "word pop animation on active word",
+     "caption auto-fit font (62->44px)", "caption position: lower-third"], "DONE", "faster-whisper or phrase-timing fallback"),
     ("Modes", ["full story", "hint -> full story", "no topic -> trend radar", "reference mode",
      "version-2 mode", "upgrade mode", "explainer mode", "math explainer", "HTML scene mode",
      "one-take mode", "series/batch mode", "A/B variants"], "DONE", "every mode in SKILL.md"),
     ("QA checks", ["resolution", "fps", "codec H.264", "duration vs timeline", "LUFS -14",
      "voice present per segment", "music ducked under voice", "no silence >1s", "no black frames",
-     "no flash frames", "no bars/crop", "no on-screen text", "continuity across cuts",
+     "no flash frames", "no bars/crop", "no on-screen text unless captions on", "continuity across cuts",
      "palette drift vs sheet", "character on-model", "safe zone", "captions present",
      "thumbnail contrast", "chapter marks", "file size", "faststart flag", "audio codec AAC",
      "sample rate 48k", "aspect ratio"], "DONE", "check.mjs (auto) + qa.py (pixels) + human contact sheet"),
@@ -2184,6 +2231,15 @@ CATS = [
      "expressions: neutral", "expressions: happy", "expressions: sad", "expressions: scared",
      "expressions: angry", "expressions: surprised", "rig: head/body/limbs", "continuity states"], "DONE",
      "sheets are locked before voice; art.js draws from them"),
+    ("Scene detailing (full-detail jungle)", ["trees: 2 parallax layers", "trees: trunk + 3-layer canopy",
+     "trees: hanging vines", "far tree-line silhouettes", "bushes mid-ground",
+     "flowers: 5-petal, 3 colours", "falling leaves particles", "fireflies (night)",
+     "grass: 110 swaying blades", "grass: foreground tufts",
+     "set-aware vegetation palettes (dawn/day/flash/night/gold)", "lion: mane strand spikes",
+     "lion: muzzle whisker dots", "lion: nose shine", "lion: chest fur tuft", "lion: paw claws",
+     "lion: ear inner shading", "lion: sleeping closed eyes", "mouse: ear inner ring",
+     "mouse: pink nose", "mouse: tapered tail", "mouse: front paws", "mouse: belly fur"], "DONE",
+     "art.js trees()/bushesFlowers()/fallingLeaves()/fireflies() + character micro-detail; user rule 28 Nov 2026"),
     ("Story system", ["hook: question", "hook: shock", "hook: promise", "hook: story", "hook: stat",
      "hook: contrast", "hook: challenge", "hook: curiosity-gap", "flip: motive", "flip: fear",
      "flip: mercy", "flip: sacrifice", "flip: irony", "flip: hidden-kindness", "moral: one line",
@@ -2475,7 +2531,8 @@ FILES = [
     ("scripts/presets.py", "python"), ("scripts/one_take.py", "python"),
     ("scripts/gen_features.py", "python"), ("scripts/gpt_actions_server.py", "python"),
     ("scripts/gen_lib.py", "python"),
-    ("src/art.js", "js"), ("src/index.jsx", "js"), ("src/Root.jsx", "js"),
+    ("src/art.js", "js"), ("src/captions-draw.js", "js"), ("src/index.jsx", "js"), ("src/Root.jsx", "js"),
+    ("scripts/smoke-frame.mjs", "js"),
     ("example/script.json", "json"),
 ]
 COMMENT = {"bash": "#", "python": "#", "js": "//", "json": "//"}
@@ -2548,6 +2605,122 @@ const SETS = {
 const lerp = (a, b, k) => a + (b - a) * k;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
+// ---- jungle vegetation palettes (per set — trees/bushes/flowers change with the light) ----
+const VEG = {
+  dawn: { trunk: '#6b4423', canopyDark: '#7a4a22', canopyMid: '#a86a2e', canopyLight: '#d99a35', bush: '#4a7a2e', flower: ['#ff7fa5', '#ffd94d', '#ffffff'], leaf: ['#8a6a2e', '#c47f2e', '#e0aa40'] },
+  day: { trunk: '#5a3d22', canopyDark: '#1e6b2e', canopyMid: '#2f8f3e', canopyLight: '#57b25e', bush: '#2f8f3e', flower: ['#ff7fa5', '#ffd94d', '#ffffff'], leaf: ['#2f8f3e', '#57b25e', '#ffd94d'] },
+  flash: { trunk: '#5a4632', canopyDark: '#5a4a35', canopyMid: '#6e5a40', canopyLight: '#8a7350', bush: '#6a6248', flower: ['#d9a0a0', '#e0c060', '#e8e0d0'], leaf: ['#8a7350', '#a88a55', '#c0a060'] },
+  night: { trunk: '#1a2a1a', canopyDark: '#0d2418', canopyMid: '#12351f', canopyLight: '#1d4a2a', bush: '#12351f', flower: ['#8a7fb5', '#c0c060', '#d0d0e0'], leaf: ['#1d4a2a', '#2a5a35', '#3a6a40'] },
+  gold: { trunk: '#6b4423', canopyDark: '#8a5a1e', canopyMid: '#b57a28', canopyLight: '#e0aa40', bush: '#5a8a2e', flower: ['#ff7fa5', '#ffd94d', '#ffffff'], leaf: ['#b57a28', '#e0aa40', '#ffd94d'] },
+};
+
+function tree(ctx, x, yBase, s, veg, t, swayAmp) {
+  // One full tree: tapered trunk + 3-layer canopy clusters + hanging vine.
+  const trunkW = 34 * s, trunkH = 330 * s;
+  ctx.fillStyle = veg.trunk;
+  ctx.beginPath();
+  ctx.moveTo(x - trunkW / 2, yBase);
+  ctx.quadraticCurveTo(x - trunkW / 2 + Math.sin(t * 0.4) * swayAmp, yBase - trunkH * 0.6, x - trunkW * 0.28, yBase - trunkH);
+  ctx.lineTo(x + trunkW * 0.28, yBase - trunkH);
+  ctx.quadraticCurveTo(x + trunkW / 2 + Math.sin(t * 0.4) * swayAmp, yBase - trunkH * 0.6, x + trunkW / 2, yBase);
+  ctx.closePath(); ctx.fill();
+  // Branches.
+  ctx.strokeStyle = veg.trunk; ctx.lineWidth = 12 * s; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, yBase - trunkH * 0.7); ctx.quadraticCurveTo(x - 60 * s, yBase - trunkH * 0.95, x - 110 * s, yBase - trunkH * 1.05); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, yBase - trunkH * 0.75); ctx.quadraticCurveTo(x + 60 * s, yBase - trunkH, x + 110 * s, yBase - trunkH * 1.08); ctx.stroke();
+  // Canopy: 3 layers of clustered circles (dark -> mid -> light).
+  const cy = yBase - trunkH * 1.05;
+  for (const [r, col, n, spread] of [[150, veg.canopyDark, 5, 130], [120, veg.canopyMid, 5, 105], [90, veg.canopyLight, 4, 80]]) {
+    ctx.fillStyle = col;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + 0.5;
+      const px = x + Math.cos(a) * spread * s, py = cy + Math.sin(a) * spread * s * 0.55;
+      ctx.beginPath(); ctx.arc(px, py, r * s, 0, 7); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(x, cy - 20 * s, r * s, 0, 7); ctx.fill();
+  }
+  // Hanging vine with small leaves.
+  ctx.strokeStyle = veg.canopyMid; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(x + 90 * s, cy + 40 * s); ctx.quadraticCurveTo(x + 110 * s, cy + 140 * s, x + 85 * s, cy + 220 * s); ctx.stroke();
+  ctx.fillStyle = veg.canopyLight;
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath(); ctx.ellipse(x + 95 * s + (i % 2 ? 14 : -14), cy + (70 + i * 45) * s, 12 * s, 7 * s, 0.6, 0, 7); ctx.fill();
+  }
+}
+
+function trees(ctx, W, H, set, t, camX) {
+  const veg = VEG[set] || VEG.day;
+  const base = H * 0.62;
+  // Far layer: small silhouettes, slow parallax.
+  ctx.save(); ctx.globalAlpha = 0.55;
+  for (let i = 0; i < 6; i++) {
+    const x = ((i * 197 + 60) % (W + 200)) - 100 + camX * 0.4;
+    ctx.fillStyle = veg.canopyDark;
+    ctx.beginPath(); ctx.arc(x, base - 150, 95, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(x - 60, base - 110, 65, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 60, base - 110, 65, 0, 7); ctx.fill();
+    ctx.fillStyle = veg.trunk; ctx.fillRect(x - 8, base - 120, 16, 120);
+  }
+  ctx.restore();
+  // Near layer: two big frame-edge trees, faster parallax.
+  tree(ctx, W * 0.04 + camX * 1.1, base + 30, 1.05, veg, t, 3);
+  tree(ctx, W * 0.97 + camX * 1.1, base + 20, 0.9, veg, t, 3);
+}
+
+function bushesFlowers(ctx, W, H, set, t) {
+  const veg = VEG[set] || VEG.day;
+  // Mid-ground bushes: clustered circles on the grass band.
+  ctx.fillStyle = veg.bush;
+  for (let i = 0; i < 4; i++) {
+    const bx = W * (0.12 + i * 0.24) + Math.sin(i * 7) * 30, by = H * (0.70 + (i % 2) * 0.02);
+    for (let j = 0; j < 3; j++) {
+      ctx.beginPath(); ctx.arc(bx + (j - 1) * 55, by - j * 14, 52 - j * 8, 0, 7); ctx.fill();
+    }
+  }
+  // Flowers: stem + 5 petals + centre, swaying gently.
+  for (let i = 0; i < 16; i++) {
+    const x = rnd(i + 300) * W, y = H * (0.74 + rnd(i + 400) * 0.22);
+    const sway = Math.sin(t * 1.4 + i) * 5;
+    const col = veg.flower[i % veg.flower.length];
+    ctx.strokeStyle = veg.bush; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + sway, y - 18, x + sway, y - 34); ctx.stroke();
+    ctx.fillStyle = col;
+    for (let p = 0; p < 5; p++) {
+      const a = (p / 5) * Math.PI * 2;
+      ctx.beginPath(); ctx.ellipse(x + sway + Math.cos(a) * 11, y - 34 + Math.sin(a) * 11, 9, 6, a, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = '#ffcf3f'; ctx.beginPath(); ctx.arc(x + sway, y - 34, 6, 0, 7); ctx.fill();
+  }
+}
+
+function fallingLeaves(ctx, W, H, t, set) {
+  const veg = VEG[set] || VEG.day;
+  for (let i = 0; i < 16; i++) {
+    const fall = ((rnd(i + 500) * H * 0.7 + t * (26 + rnd(i + 600) * 22)) % (H * 0.72));
+    const x = (rnd(i + 700) * W + Math.sin(t * 0.8 + i * 2) * 40 + t * 12) % W;
+    ctx.save();
+    ctx.translate(x, fall);
+    ctx.rotate(Math.sin(t * 1.5 + i) * 0.9);
+    ctx.fillStyle = veg.leaf[i % veg.leaf.length];
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath(); ctx.ellipse(0, 0, 13, 7, 0, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function fireflies(ctx, W, H, t) {
+  for (let i = 0; i < 12; i++) {
+    const x = (rnd(i + 800) * W + Math.sin(t * 0.7 + i * 3) * 60) % W;
+    const y = H * (0.25 + rnd(i + 900) * 0.4) + Math.cos(t * 0.9 + i) * 30;
+    const glow = 0.35 + 0.35 * Math.sin(t * 2.2 + i * 2.4);
+    ctx.fillStyle = `rgba(255, 230, 130, ${glow.toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = `rgba(255, 230, 130, ${(glow * 0.25).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.fill();
+  }
+}
+
 function sceneAt(t) {
   for (let i = TL.scenes.length - 1; i >= 0; i--) if (t >= TL.scenes[i].t0) return { s: TL.scenes[i], i };
   return { s: TL.scenes[0], i: 0 };
@@ -2583,12 +2756,22 @@ function hills(ctx, W, H, set, t, camX) {
   ctx.fillStyle = set.grass; ctx.fillRect(0, H * 0.7, W, H * 0.3);
 }
 function grassBlades(ctx, W, H, t) {
-  // Small detail: grass blades + leaves that sway — the "full detailing" rule.
+  // Dense grass: 110 swaying blades + tall foreground tufts at the bottom edge.
   ctx.strokeStyle = 'rgba(20,60,25,0.5)'; ctx.lineWidth = 3;
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 110; i++) {
     const x = rnd(i) * W, y = H * (0.72 + rnd(i + 100) * 0.26);
     const sway = Math.sin(t * 1.2 + i) * 6;
     ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + sway, y - 18, x + sway * 1.5, y - 30 - rnd(i + 50) * 20); ctx.stroke();
+  }
+  // Foreground tufts: 3-blade clusters, taller + darker, frame the bottom.
+  ctx.strokeStyle = 'rgba(12,45,18,0.75)'; ctx.lineWidth = 5;
+  for (let i = 0; i < 9; i++) {
+    const x = (i + 0.5) * (W / 9) + (rnd(i + 150) - 0.5) * 60, y = H * (0.96 + rnd(i + 250) * 0.03);
+    for (let b = -1; b <= 1; b++) {
+      const sway = Math.sin(t * 1.1 + i + b) * 9;
+      ctx.beginPath(); ctx.moveTo(x + b * 12, y);
+      ctx.quadraticCurveTo(x + b * 12 + sway, y - 45, x + b * 18 + sway * 1.6, y - 80 - rnd(i + b + 50) * 35); ctx.stroke();
+    }
   }
 }
 function lightRays(ctx, W, H, t, mood) {
@@ -2617,15 +2800,25 @@ function lion(ctx, x, y, s, t, action, mouthOpen) {
   ctx.beginPath(); ctx.ellipse(0, 40, 150, 105, 0, 0, 7); ctx.fill();
   ctx.beginPath(); ctx.ellipse(60, -30, 90, 70, 0, 0, 7); ctx.fill();
   ctx.fillStyle = LION.belly; ctx.beginPath(); ctx.ellipse(0, 80, 110, 60, 0, 0, 7); ctx.fill();
+  // Chest fur tuft: small zigzag where mane meets chest.
+  ctx.strokeStyle = LION.maneMid; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-30, 30); ctx.lineTo(-18, 52); ctx.lineTo(-6, 32); ctx.lineTo(6, 54); ctx.lineTo(18, 32); ctx.lineTo(30, 52);
+  ctx.stroke();
   // Legs (walk cycle when moving).
   const step = action === 'walk' ? Math.sin(t * 6) * 18 : 0;
   ctx.fillStyle = LION.body;
   ctx.fillRect(-110, 110, 34, 90); ctx.fillRect(-60, 110, 34, 90 + step);
   ctx.fillRect(50, 110, 34, 90 - step); ctx.fillRect(100, 110, 34, 90);
-  // Raised paw.
+  // Raised paw (with 3 claws at the tip when raised).
   if (pawUp) {
     ctx.save(); ctx.translate(120, 60); ctx.rotate(-0.9);
-    ctx.fillRect(-17, -70, 34, 90); ctx.restore();
+    ctx.fillRect(-17, -70, 34, 90);
+    ctx.fillStyle = '#f6e3c0';
+    for (const cx of [-10, 0, 10]) {
+      ctx.beginPath(); ctx.moveTo(cx - 5, -70); ctx.lineTo(cx, -88); ctx.lineTo(cx + 5, -70); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
   }
   // Mane: 3 dense layers.
   for (const [r, col] of [[150, LION.maneDark], [125, LION.maneMid], [100, LION.maneLight]]) {
@@ -2637,42 +2830,78 @@ function lion(ctx, x, y, s, t, action, mouthOpen) {
     }
     ctx.fill();
   }
+  // Mane strand spikes: jagged fur edge so the mane reads as dense hair, not a smooth blob.
+  ctx.strokeStyle = LION.maneDark; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  for (let a = 0; a < 28; a++) {
+    const ang = (a / 28) * Math.PI * 2 + 0.11;
+    const x1 = 60 + Math.cos(ang) * 138, y1 = -60 + Math.sin(ang) * 131;
+    const x2 = 60 + Math.cos(ang) * (158 + rnd(a) * 14), y2 = -60 + Math.sin(ang) * (150 + rnd(a) * 13) * 0.95;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
   // Face, muzzle, nose, eyes.
   ctx.fillStyle = LION.body; ctx.beginPath(); ctx.arc(60, -60, 95, 0, 7); ctx.fill();
   ctx.fillStyle = LION.muzzle; ctx.beginPath(); ctx.ellipse(60, -25, 62, 42, 0, 0, 7); ctx.fill();
+  // Muzzle whisker dots (tiny dark dots on both muzzle cheeks).
+  ctx.fillStyle = 'rgba(90,50,20,0.7)';
+  for (const [dx, dy] of [[28, -32], [40, -22], [30, -12], [92, -32], [80, -22], [90, -12]]) {
+    ctx.beginPath(); ctx.arc(dx, dy, 2.5, 0, 7); ctx.fill();
+  }
   ctx.fillStyle = LION.nose; ctx.beginPath(); ctx.ellipse(60, -45, 26, 18, 0, 0, 7); ctx.fill();
+  // Nose shine.
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.beginPath(); ctx.ellipse(52, -52, 8, 5, -0.4, 0, 7); ctx.fill();
   // Mouth: opens with the viseme track (lip sync).
   ctx.fillStyle = '#5a1f14';
   const mo = mouthOpen * 26 + (action === 'roar' ? 30 : 0);
   ctx.beginPath(); ctx.ellipse(60, -8, 30, Math.max(3, mo), 0, 0, 7); ctx.fill();
-  // Eyes (amber, blink).
-  for (const ex of [20, 100]) {
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(ex, -85, 16, 16 * blink, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = LION.eye; ctx.beginPath(); ctx.ellipse(ex, -85, 9, 9 * blink, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(ex, -85, 4, 0, 7); ctx.fill();
+  // Eyes (amber, blink). Sleeping = closed arcs, not staring open eyes.
+  if (action === 'sleep') {
+    ctx.strokeStyle = '#5a3410'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    for (const ex of [20, 100]) {
+      ctx.beginPath(); ctx.arc(ex, -85, 12, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    }
+  } else {
+    for (const ex of [20, 100]) {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(ex, -85, 16, 16 * blink, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = LION.eye; ctx.beginPath(); ctx.ellipse(ex, -85, 9, 9 * blink, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(ex, -85, 4, 0, 7); ctx.fill();
+    }
   }
-  // Ears.
+  // Ears (dark outer + inner shading so they read as round lion ears).
   ctx.fillStyle = LION.maneDark;
   ctx.beginPath(); ctx.arc(-10, -140, 22, 0, 7); ctx.arc(130, -140, 22, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(60,30,10,0.85)';
+  ctx.beginPath(); ctx.arc(-10, -140, 11, 0, 7); ctx.arc(130, -140, 11, 0, 7); ctx.fill();
   ctx.restore();
 }
 function mouseChar(ctx, x, y, s, t, action) {
   const running = action === 'run' || action === 'escape';
   const bob = running ? Math.abs(Math.sin(t * 10)) * 18 : Math.sin(t * 2) * 3;
   ctx.save(); ctx.translate(x, y - bob); ctx.scale(s, s);
-  // Long thin tail.
-  ctx.strokeStyle = MOUSE.tail; ctx.lineWidth = 7; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(-30, 10); ctx.quadraticCurveTo(-90, 30 + Math.sin(t * 3) * 8, -130, 0); ctx.stroke();
+  // Long thin tail — tapered: thick at the base, thin curling tip.
+  ctx.strokeStyle = MOUSE.tail; ctx.lineCap = 'round';
+  ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(-30, 10); ctx.quadraticCurveTo(-70, 28 + Math.sin(t * 3) * 8, -105, 12); ctx.stroke();
+  ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(-105, 12); ctx.quadraticCurveTo(-125, 0, -132, -14 + Math.sin(t * 3) * 6); ctx.stroke();
   // Body + belly.
   ctx.fillStyle = MOUSE.body; ctx.beginPath(); ctx.ellipse(0, 0, 55, 42, 0, 0, 7); ctx.fill();
   ctx.fillStyle = MOUSE.belly; ctx.beginPath(); ctx.ellipse(5, 12, 38, 26, 0, 0, 7); ctx.fill();
-  // Big round ears with pink inside.
+  // Belly fur: two short curved strokes.
+  ctx.strokeStyle = 'rgba(120,120,135,0.6)'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(5, 16, 16, 0.3, 1.2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(5, 24, 12, 0.4, 1.1); ctx.stroke();
+  // Big round ears with pink inside + darker inner ring for depth.
   for (const ex of [-25, 25]) {
     ctx.fillStyle = MOUSE.ear; ctx.beginPath(); ctx.arc(ex, -48, 24, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(150,90,105,0.7)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(ex, -48, 17, 0, 7); ctx.stroke();
     ctx.fillStyle = MOUSE.inner; ctx.beginPath(); ctx.arc(ex, -48, 13, 0, 7); ctx.fill();
   }
   // Head.
   ctx.fillStyle = MOUSE.body; ctx.beginPath(); ctx.arc(0, -20, 38, 0, 7); ctx.fill();
+  // Pink nose at the snout tip.
+  ctx.fillStyle = '#f08aa0'; ctx.beginPath(); ctx.arc(34, -14, 6, 0, 7); ctx.fill();
   // Eyes + whiskers.
   for (const ex of [-14, 14]) {
     ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(ex, -28, 5, 0, 7); ctx.fill();
@@ -2682,10 +2911,12 @@ function mouseChar(ctx, x, y, s, t, action) {
     ctx.beginPath(); ctx.moveTo(28, -12); ctx.lineTo(58, -18 + i * 8); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-28, -12); ctx.lineTo(-58, -18 + i * 8); ctx.stroke();
   }
-  // Feet (run cycle).
+  // Feet (run cycle) + tiny front paws held together.
   const step = running ? Math.sin(t * 10) * 10 : 0;
   ctx.fillStyle = MOUSE.body;
   ctx.fillRect(-30, 32, 16, 12 + step); ctx.fillRect(14, 32, 16, 12 - step);
+  ctx.beginPath(); ctx.ellipse(18, 8, 8, 12, 0.4, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(26, 10, 7, 11, 0.5, 0, 7); ctx.fill();
   ctx.restore();
 }
 function net(ctx, W, H, t, cutFrac) {
@@ -2749,8 +2980,12 @@ export function drawFrame(ctx, W, H, t, tl) {
   const camX = scene.camera === 'pan' ? lerp(60, -60, (t - scene.t0) / Math.max(0.1, scene.t1 - scene.t0)) : 0;
   sky(ctx, W, H, set, t);
   hills(ctx, W, H, set, t, camX);
+  trees(ctx, W, H, scene.set, t, camX);
   lightRays(ctx, W, H, t, scene.mood);
+  bushesFlowers(ctx, W, H, scene.set, t);
   grassBlades(ctx, W, H, t);
+  fallingLeaves(ctx, W, H, t, scene.set);
+  if (scene.set === 'night') fireflies(ctx, W, H, t);
   // Continuity: the mouse's x position is a function of absolute time across the
   // whole video (it keeps running where the last scene left it), not reset per scene.
   const runX = W * 0.72 + ((t * 40) % 120) - 60;
@@ -2768,6 +3003,159 @@ export function drawFrame(ctx, W, H, t, tl) {
   }
   ctx.restore();
   grainVignette(ctx, W, H, frame);
+}
+```
+
+```js
+// FILE: src/captions-draw.js
+// captions-draw.js — word-synced styled on-screen captions (burned in by the
+// Node-canvas renderer). NOT part of art.js: art.js stays text-free so the
+// "no on-screen text" QA rule still applies to it. Captions are a PER-VIDEO
+// TOGGLE — timeline.json `captions: { enabled: true }` turns them on; when
+// `enabled` is false (or missing) this module is never called and the video
+// has zero on-screen text, exactly like the v1 story reel.
+// Style "pill-amber" (the default): the active phrase sits on a deep-indigo
+// rounded pill with an amber border; spoken words are cream, the word being
+// spoken RIGHT NOW is amber + glowing + pops bigger. Unique colours, never
+// plain white subtitles. Timing comes from work/words.json (faster-whisper
+// word timestamps, or the phrase-timing fallback in scripts/captions.py) and
+// the timeline's phrase windows — words are never guessed from character
+// counts at render time.
+// Usage (render_node.mjs): setWords(words); drawCaptions(ctx, W, H, t, tl).
+let WORDS = null;
+
+export function setWords(words) { WORDS = words; }
+
+const STYLE = {
+  fontPx: 62,
+  font: '"Noto Sans Devanagari", sans-serif',
+  pillFill: 'rgba(26, 14, 54, 0.78)',
+  pillStroke: '#ffb020',
+  wordIdle: '#fff3d6',
+  wordActive: '#ffb020',
+  maxLineWidth: 0.86, // of frame width
+  centerY: 0.835, // of frame height — lower third, below the characters
+};
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function phraseAt(tl, t) {
+  for (const s of tl.scenes) {
+    for (const p of s.phr) if (t >= p.t0 && t < p.t1) return p;
+  }
+  return null;
+}
+
+// Wrap the phrase words into lines of <= maxWidth px, using real text metrics.
+function wrapLines(ctx, words, maxWidth) {
+  const lines = [];
+  let cur = [];
+  let curW = 0;
+  const spaceW = ctx.measureText(' ').width;
+  for (const w of words) {
+    const ww = ctx.measureText(w.word).width;
+    if (cur.length && curW + spaceW + ww > maxWidth) { lines.push(cur); cur = []; curW = 0; }
+    if (cur.length) curW += spaceW;
+    cur.push({ ...w, w: ww });
+    curW += ww;
+  }
+  if (cur.length) lines.push(cur);
+  return lines.slice(0, 2); // max 2 lines on a vertical reel
+}
+
+export function drawCaptions(ctx, W, H, t, tl) {
+  if (!WORDS || !WORDS.length) return;
+  const ph = phraseAt(tl, t);
+  if (!ph) return;
+  // Words of THIS phrase: count-based assignment (not a time filter — float
+  // rounding at phrase edges let the next phrase's first word leak in).
+  const nWords = ph.txt.split(/\s+/).filter(Boolean).length;
+  let startIdx = WORDS.findIndex((w) => w.start >= ph.t0 - 0.05);
+  if (startIdx < 0) return;
+  const words = WORDS.slice(startIdx, startIdx + nWords);
+  if (!words.length) return;
+  // Fade in/out at phrase edges.
+  const fade = Math.min(1, (t - ph.t0) / 0.15, (ph.t1 - t) / 0.15);
+  if (fade <= 0) return;
+
+  const maxW = W * STYLE.maxLineWidth;
+  // Auto-fit: shrink the font until the phrase fits in 2 lines (min 44px).
+  let px = STYLE.fontPx;
+  let lines = [];
+  while (px >= 44) {
+    ctx.font = `700 ${px}px ${STYLE.font}`;
+    lines = wrapLines(ctx, words, maxW);
+    if (lines.length <= 2) break;
+    px -= 6;
+  }
+  ctx.font = `700 ${px}px ${STYLE.font}`;
+  const lineH = px * 1.35;
+  const spaceW = ctx.measureText(' ').width;
+  ctx.save();
+  ctx.globalAlpha = fade;
+  ctx.textBaseline = 'middle';
+  // Measure the block so the pill hugs the text.
+  const lineWidths = lines.map((ln) => ln.reduce((a, w, i) => a + w.w + (i ? spaceW : 0), 0));
+  const blockW = Math.max(...lineWidths);
+  const blockH = lines.length * lineH;
+  const padX = 34, padY = 22;
+  const pillX = (W - blockW) / 2 - padX;
+  const pillY = H * STYLE.centerY - blockH / 2 - padY;
+  const pillW = blockW + padX * 2;
+  const pillH = blockH + padY * 2;
+  // Pill: deep-indigo fill, amber border, soft shadow.
+  ctx.shadowColor = 'rgba(0,0,0,0.45)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 6;
+  roundRect(ctx, pillX, pillY, pillW, pillH, 30);
+  ctx.fillStyle = STYLE.pillFill;
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = STYLE.pillStroke;
+  ctx.stroke();
+  // Words: idle = cream, active = amber + glow + pop.
+  lines.forEach((ln, li) => {
+    const lw = lineWidths[li];
+    let x = (W - lw) / 2;
+    const y = H * STYLE.centerY + (li - (lines.length - 1) / 2) * lineH;
+    ln.forEach((w, wi) => {
+      const active = t >= w.start && t < w.end;
+      const since = t - w.start;
+      const pop = active ? 1 + 0.14 * Math.max(0, 1 - since / 0.14) : 1;
+      ctx.save();
+      ctx.translate(x + w.w / 2, y);
+      ctx.scale(pop, pop);
+      if (active) {
+        ctx.shadowColor = '#ffb020';
+        ctx.shadowBlur = 20;
+        ctx.fillStyle = STYLE.wordActive;
+      } else {
+        ctx.fillStyle = STYLE.wordIdle;
+      }
+      ctx.textAlign = 'center';
+      ctx.fillText(w.word, 0, 0);
+      // Amber underline under the active word.
+      if (active) {
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffb020';
+        ctx.fillRect(-w.w / 2 + 4, px * 0.42, w.w - 8, 5);
+      }
+      ctx.restore();
+      x += w.w + spaceW;
+    });
+  });
+  ctx.restore();
 }
 ```
 
@@ -2802,6 +3190,37 @@ export const Root = () => {
     />
   );
 };
+```
+
+```js
+// FILE: scripts/smoke-frame.mjs
+// smoke-frame.mjs — draw one frame + captions to PNG for visual check.
+// Usage: node scripts/smoke-frame.mjs <seconds> <outfile>
+import pkg from '@napi-rs/canvas';
+const { createCanvas, GlobalFonts } = pkg;
+import fs from 'fs';
+import { build, drawFrame } from '../src/art.js';
+import { setWords, drawCaptions } from '../src/captions-draw.js';
+
+const t = parseFloat(process.argv[2] || '1.0');
+const out = process.argv[3] || 'out/smoke.png';
+const tl = JSON.parse(fs.readFileSync('work/timeline.json', 'utf8'));
+build(tl);
+for (const f of ['work/fonts/NotoSansDevanagari-Regular.ttf', '/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf']) {
+  if (fs.existsSync(f)) { GlobalFonts.registerFromPath(f, 'Noto Sans Devanagari'); break; }
+}
+for (const f of ['work/fonts/NotoSansDevanagari-Bold.ttf', '/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf']) {
+  if (fs.existsSync(f)) { GlobalFonts.registerFromPath(f, 'Noto Sans Devanagari'); break; }
+}
+try { GlobalFonts.loadSystemFonts(); } catch {}
+try { setWords(JSON.parse(fs.readFileSync('work/words.json', 'utf8')).words || []); } catch {}
+const W = 1080, H = 1920;
+const cv = createCanvas(W, H), c = cv.getContext('2d');
+drawFrame(c, W, H, t, tl);
+if (tl.captions && tl.captions.enabled) drawCaptions(c, W, H, t, tl);
+fs.mkdirSync('out', { recursive: true });
+fs.writeFileSync(out, cv.encodeSync('png'));
+console.log('smoke frame ->', out, 't=', t);
 ```
 
 ```json

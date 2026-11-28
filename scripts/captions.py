@@ -34,12 +34,20 @@ def write_sidecars(words):
 def fallback_from_timeline():
     tl = json.loads(TL.read_text(encoding="utf-8"))
     words = []
+    # Phrase windows in the timeline are absolute; but the FIRST phrase's t0
+    # was forced to 0 by sync.mjs while the first voice segment actually
+    # starts at segs[0].t0 (0.2s lead-in) — floor the first phrase there so
+    # captions never appear before the voice starts.
+    first_t0 = tl["segs"][0]["t0"] if tl.get("segs") else 0.0
+    first = True
     for s in tl["scenes"]:
         for p in s["phr"]:
             n = max(1, len(p["txt"].split()))
-            dur = (p["t1"] - p["t0"]) / n
+            t0 = max(p["t0"], first_t0) if first else p["t0"]
+            dur = (p["t1"] - t0) / n
             for j, w in enumerate(p["txt"].split()):
-                words.append({"word": w, "start": round(p["t0"] + j * dur, 3), "end": round(p["t0"] + (j + 1) * dur, 3)})
+                words.append({"word": w, "start": round(t0 + j * dur, 3), "end": round(t0 + (j + 1) * dur, 3)})
+            first = False
     return words
 
 

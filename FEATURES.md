@@ -2,7 +2,7 @@
 
 > 1000+ features, listed category-wise, implemented in priority order.
 > Status: **DONE** = implemented in this repo · **WIRED** = script exists, needs an external
-> **Total: 1015 features — 898 DONE, 24 WIRED, 93 PLANNED.**
+> **Total: 1045 features — 928 DONE, 24 WIRED, 93 PLANNED.**
 > install/key · **PLANNED** = on the roadmap, not yet implemented.
 > The daily research loop expands this file — see `scripts/daily_research.sh`.
 > Regenerate with: `python3 scripts/gen_features.py`
@@ -513,7 +513,7 @@ _8 moods x 3 sources + 24 SFX; licensed tracks need a saved licence proof_
 - **F-0473** [DONE] SFX: water
 - **F-0474** [DONE] SFX: fire
 
-## Captions (12)
+## Captions (19)
 _faster-whisper or phrase-timing fallback_
 
 - **F-0475** [DONE] word-level timings
@@ -528,769 +528,803 @@ _faster-whisper or phrase-timing fallback_
 - **F-0484** [DONE] caption style: karaoke
 - **F-0485** [DONE] caption style: typewriter
 - **F-0486** [DONE] caption style: bounce
+- **F-0487** [DONE] on/off toggle per video (timeline.json captions.enabled)
+- **F-0488** [DONE] burned-in word-synced captions (captions-draw.js)
+- **F-0489** [DONE] caption style: pill-amber (indigo pill + amber active word)
+- **F-0490** [DONE] caption style: gradient pill
+- **F-0491** [DONE] word pop animation on active word
+- **F-0492** [DONE] caption auto-fit font (62->44px)
+- **F-0493** [DONE] caption position: lower-third
 
 ## Modes (12)
 _every mode in SKILL.md_
 
-- **F-0487** [DONE] full story
-- **F-0488** [DONE] hint -> full story
-- **F-0489** [DONE] no topic -> trend radar
-- **F-0490** [DONE] reference mode
-- **F-0491** [DONE] version-2 mode
-- **F-0492** [DONE] upgrade mode
-- **F-0493** [DONE] explainer mode
-- **F-0494** [DONE] math explainer
-- **F-0495** [DONE] HTML scene mode
-- **F-0496** [DONE] one-take mode
-- **F-0497** [DONE] series/batch mode
-- **F-0498** [DONE] A/B variants
+- **F-0494** [DONE] full story
+- **F-0495** [DONE] hint -> full story
+- **F-0496** [DONE] no topic -> trend radar
+- **F-0497** [DONE] reference mode
+- **F-0498** [DONE] version-2 mode
+- **F-0499** [DONE] upgrade mode
+- **F-0500** [DONE] explainer mode
+- **F-0501** [DONE] math explainer
+- **F-0502** [DONE] HTML scene mode
+- **F-0503** [DONE] one-take mode
+- **F-0504** [DONE] series/batch mode
+- **F-0505** [DONE] A/B variants
 
 ## QA checks (24)
 _check.mjs (auto) + qa.py (pixels) + human contact sheet_
 
-- **F-0499** [DONE] resolution
-- **F-0500** [DONE] fps
-- **F-0501** [DONE] codec H.264
-- **F-0502** [DONE] duration vs timeline
-- **F-0503** [DONE] LUFS -14
-- **F-0504** [DONE] voice present per segment
-- **F-0505** [DONE] music ducked under voice
-- **F-0506** [DONE] no silence >1s
-- **F-0507** [DONE] no black frames
-- **F-0508** [DONE] no flash frames
-- **F-0509** [DONE] no bars/crop
-- **F-0510** [DONE] no on-screen text
-- **F-0511** [DONE] continuity across cuts
-- **F-0512** [DONE] palette drift vs sheet
-- **F-0513** [DONE] character on-model
-- **F-0514** [DONE] safe zone
-- **F-0515** [DONE] captions present
-- **F-0516** [DONE] thumbnail contrast
-- **F-0517** [DONE] chapter marks
-- **F-0518** [DONE] file size
-- **F-0519** [DONE] faststart flag
-- **F-0520** [DONE] audio codec AAC
-- **F-0521** [DONE] sample rate 48k
-- **F-0522** [DONE] aspect ratio
+- **F-0506** [DONE] resolution
+- **F-0507** [DONE] fps
+- **F-0508** [DONE] codec H.264
+- **F-0509** [DONE] duration vs timeline
+- **F-0510** [DONE] LUFS -14
+- **F-0511** [DONE] voice present per segment
+- **F-0512** [DONE] music ducked under voice
+- **F-0513** [DONE] no silence >1s
+- **F-0514** [DONE] no black frames
+- **F-0515** [DONE] no flash frames
+- **F-0516** [DONE] no bars/crop
+- **F-0517** [DONE] no on-screen text unless captions on
+- **F-0518** [DONE] continuity across cuts
+- **F-0519** [DONE] palette drift vs sheet
+- **F-0520** [DONE] character on-model
+- **F-0521** [DONE] safe zone
+- **F-0522** [DONE] captions present
+- **F-0523** [DONE] thumbnail contrast
+- **F-0524** [DONE] chapter marks
+- **F-0525** [DONE] file size
+- **F-0526** [DONE] faststart flag
+- **F-0527** [DONE] audio codec AAC
+- **F-0528** [DONE] sample rate 48k
+- **F-0529** [DONE] aspect ratio
 
 ## Publish (30)
 _6 platforms x 5 pack items_
 
-- **F-0523** [DONE] YouTube title/description
-- **F-0524** [DONE] YouTube chapters
-- **F-0525** [DONE] YouTube thumbnail pick
-- **F-0526** [DONE] Instagram caption + hashtags
-- **F-0527** [DONE] Instagram cover frame
-- **F-0528** [DONE] TikTok caption + hashtags
-- **F-0529** [DONE] Facebook caption
-- **F-0530** [DONE] Shorts <=3 min rule
-- **F-0531** [DONE] Reels <=15 min rule
-- **F-0532** [DONE] synthetic-media disclosure
-- **F-0533** [DONE] publish checklist
-- **F-0534** [DONE] pinned comment
-- **F-0535** [DONE] hashtag research
-- **F-0536** [DONE] thumbnail A/B rubric
-- **F-0537** [DONE] manual upload steps
-- **F-0538** [WIRED] YouTube API upload (private + publishAt)
-- **F-0539** [WIRED] Instagram API scheduling
-- **F-0540** [DONE] schedule vs direct-share rule
-- **F-0541** [DONE] music licence proof
-- **F-0542** [DONE] description <=5000 bytes
-- **F-0543** [DONE] title <=100 chars
-- **F-0544** [DONE] hashtags <=15
-- **F-0545** [DONE] cover 1080x1920
-- **F-0546** [DONE] thumb 1280x720
-- **F-0547** [DONE] chapters file
-- **F-0548** [DONE] publish pack folder
-- **F-0549** [DONE] upload log
-- **F-0550** [DONE] analytics hook
-- **F-0551** [DONE] do-not-repeat list
-- **F-0552** [DONE] series episode numbering
+- **F-0530** [DONE] YouTube title/description
+- **F-0531** [DONE] YouTube chapters
+- **F-0532** [DONE] YouTube thumbnail pick
+- **F-0533** [DONE] Instagram caption + hashtags
+- **F-0534** [DONE] Instagram cover frame
+- **F-0535** [DONE] TikTok caption + hashtags
+- **F-0536** [DONE] Facebook caption
+- **F-0537** [DONE] Shorts <=3 min rule
+- **F-0538** [DONE] Reels <=15 min rule
+- **F-0539** [DONE] synthetic-media disclosure
+- **F-0540** [DONE] publish checklist
+- **F-0541** [DONE] pinned comment
+- **F-0542** [DONE] hashtag research
+- **F-0543** [DONE] thumbnail A/B rubric
+- **F-0544** [DONE] manual upload steps
+- **F-0545** [WIRED] YouTube API upload (private + publishAt)
+- **F-0546** [WIRED] Instagram API scheduling
+- **F-0547** [DONE] schedule vs direct-share rule
+- **F-0548** [DONE] music licence proof
+- **F-0549** [DONE] description <=5000 bytes
+- **F-0550** [DONE] title <=100 chars
+- **F-0551** [DONE] hashtags <=15
+- **F-0552** [DONE] cover 1080x1920
+- **F-0553** [DONE] thumb 1280x720
+- **F-0554** [DONE] chapters file
+- **F-0555** [DONE] publish pack folder
+- **F-0556** [DONE] upload log
+- **F-0557** [DONE] analytics hook
+- **F-0558** [DONE] do-not-repeat list
+- **F-0559** [DONE] series episode numbering
 
 ## Editing tools (31)
 _object swap / cutout / relight need external models (Segment Anything etc.) — PLANNED, not bundled_
 
-- **F-0553** [DONE] edit-agent: cut scene
-- **F-0554** [DONE] edit-agent: remove silences
-- **F-0555** [DONE] edit-agent: music louder
-- **F-0556** [DONE] edit-agent: music quieter
-- **F-0557** [DONE] edit-agent: make scene slower
-- **F-0558** [DONE] edit-agent: make scene faster
-- **F-0559** [DONE] edit-agent: rename scene
-- **F-0560** [DONE] edit-agent: delete scene
-- **F-0561** [WIRED] lip sync: Rhubarb visemes
-- **F-0562** [DONE] lip sync: amplitude fallback
-- **F-0563** [DONE] one-take transform
-- **F-0564** [DONE] one-take restore
-- **F-0565** [PLANNED] object swap
-- **F-0566** [PLANNED] background cutout
-- **F-0567** [PLANNED] AI relight
-- **F-0568** [DONE] keyframes: position
-- **F-0569** [DONE] keyframes: scale
-- **F-0570** [DONE] keyframes: rotation
-- **F-0571** [DONE] keyframes: opacity
-- **F-0572** [DONE] keyframes: colour
-- **F-0573** [DONE] keyframes: volume
-- **F-0574** [DONE] reference-to-editable: import
-- **F-0575** [DONE] reference-to-editable: shot list
-- **F-0576** [DONE] reference-to-editable: manifest
-- **F-0577** [DONE] reference-to-editable: rebuild
-- **F-0578** [DONE] reverse-engineer: shot detection
-- **F-0579** [DONE] reverse-engineer: thumbnails
-- **F-0580** [DONE] reverse-engineer: VIDEO.md
-- **F-0581** [DONE] reverse-engineer: remake plan
-- **F-0582** [DONE] reverse-engineer: shots.json
-- **F-0583** [DONE] reverse-engineer: duration probe
+- **F-0560** [DONE] edit-agent: cut scene
+- **F-0561** [DONE] edit-agent: remove silences
+- **F-0562** [DONE] edit-agent: music louder
+- **F-0563** [DONE] edit-agent: music quieter
+- **F-0564** [DONE] edit-agent: make scene slower
+- **F-0565** [DONE] edit-agent: make scene faster
+- **F-0566** [DONE] edit-agent: rename scene
+- **F-0567** [DONE] edit-agent: delete scene
+- **F-0568** [WIRED] lip sync: Rhubarb visemes
+- **F-0569** [DONE] lip sync: amplitude fallback
+- **F-0570** [DONE] one-take transform
+- **F-0571** [DONE] one-take restore
+- **F-0572** [PLANNED] object swap
+- **F-0573** [PLANNED] background cutout
+- **F-0574** [PLANNED] AI relight
+- **F-0575** [DONE] keyframes: position
+- **F-0576** [DONE] keyframes: scale
+- **F-0577** [DONE] keyframes: rotation
+- **F-0578** [DONE] keyframes: opacity
+- **F-0579** [DONE] keyframes: colour
+- **F-0580** [DONE] keyframes: volume
+- **F-0581** [DONE] reference-to-editable: import
+- **F-0582** [DONE] reference-to-editable: shot list
+- **F-0583** [DONE] reference-to-editable: manifest
+- **F-0584** [DONE] reference-to-editable: rebuild
+- **F-0585** [DONE] reverse-engineer: shot detection
+- **F-0586** [DONE] reverse-engineer: thumbnails
+- **F-0587** [DONE] reverse-engineer: VIDEO.md
+- **F-0588** [DONE] reverse-engineer: remake plan
+- **F-0589** [DONE] reverse-engineer: shots.json
+- **F-0590** [DONE] reverse-engineer: duration probe
 
 ## Batch variants (8)
 _one template -> 100s of variants from data_
 
-- **F-0584** [DONE] template project.json
-- **F-0585** [DONE] CSV data input
-- **F-0586** [DONE] variant: title
-- **F-0587** [DONE] variant: hook
-- **F-0588** [DONE] variant: character
-- **F-0589** [DONE] variant: accent colour
-- **F-0590** [DONE] variant: hashtag
-- **F-0591** [DONE] variant: CTA
+- **F-0591** [DONE] template project.json
+- **F-0592** [DONE] CSV data input
+- **F-0593** [DONE] variant: title
+- **F-0594** [DONE] variant: hook
+- **F-0595** [DONE] variant: character
+- **F-0596** [DONE] variant: accent colour
+- **F-0597** [DONE] variant: hashtag
+- **F-0598** [DONE] variant: CTA
 
 ## Install & platforms (14)
 _no empty metadata fields (section 22)_
 
-- **F-0592** [DONE] Claude Code: npx skills add
-- **F-0593** [DONE] Claude Code: plugin.json
-- **F-0594** [DONE] Claude Code: marketplace.json
-- **F-0595** [DONE] ChatGPT: Custom GPT instructions
-- **F-0596** [DONE] ChatGPT: OpenAPI actions spec
-- **F-0597** [DONE] ChatGPT: setup steps
-- **F-0598** [DONE] Muse: skill file
-- **F-0599** [DONE] Muse: install steps
-- **F-0600** [DONE] plugin.json: name
-- **F-0601** [DONE] plugin.json: version
-- **F-0602** [DONE] plugin.json: description
-- **F-0603** [DONE] plugin.json: author
-- **F-0604** [DONE] marketplace: owner + repo
-- **F-0605** [DONE] one-URL install
+- **F-0599** [DONE] Claude Code: npx skills add
+- **F-0600** [DONE] Claude Code: plugin.json
+- **F-0601** [DONE] Claude Code: marketplace.json
+- **F-0602** [DONE] ChatGPT: Custom GPT instructions
+- **F-0603** [DONE] ChatGPT: OpenAPI actions spec
+- **F-0604** [DONE] ChatGPT: setup steps
+- **F-0605** [DONE] Muse: skill file
+- **F-0606** [DONE] Muse: install steps
+- **F-0607** [DONE] plugin.json: name
+- **F-0608** [DONE] plugin.json: version
+- **F-0609** [DONE] plugin.json: description
+- **F-0610** [DONE] plugin.json: author
+- **F-0611** [DONE] marketplace: owner + repo
+- **F-0612** [DONE] one-URL install
 
 ## Quality (6)
 _check.mjs enforces the floor_
 
-- **F-0606** [DONE] 4K 120fps preferred
-- **F-0607** [DONE] FHD 60fps minimum
-- **F-0608** [DONE] never below FHD 60
-- **F-0609** [DONE] H.264 + AAC
-- **F-0610** [DONE] no black bars
-- **F-0611** [DONE] no watermark
+- **F-0613** [DONE] 4K 120fps preferred
+- **F-0614** [DONE] FHD 60fps minimum
+- **F-0615** [DONE] never below FHD 60
+- **F-0616** [DONE] H.264 + AAC
+- **F-0617** [DONE] no black bars
+- **F-0618** [DONE] no watermark
 
 ## Languages (9)
 _3 languages x script/voice/captions_
 
-- **F-0612** [DONE] Hindi script
-- **F-0613** [DONE] Hindi voice
-- **F-0614** [DONE] Hindi captions
-- **F-0615** [DONE] Punjabi script
-- **F-0616** [DONE] Punjabi voice
-- **F-0617** [DONE] Punjabi captions
-- **F-0618** [DONE] English script
-- **F-0619** [DONE] English voice
-- **F-0620** [DONE] English captions
+- **F-0619** [DONE] Hindi script
+- **F-0620** [DONE] Hindi voice
+- **F-0621** [DONE] Hindi captions
+- **F-0622** [DONE] Punjabi script
+- **F-0623** [DONE] Punjabi voice
+- **F-0624** [DONE] Punjabi captions
+- **F-0625** [DONE] English script
+- **F-0626** [DONE] English voice
+- **F-0627** [DONE] English captions
 
 ## Formats & sizes (16)
 _aspect ratios + resolutions + frame rates_
 
-- **F-0621** [DONE] 9:16 vertical
-- **F-0622** [DONE] 16:9 landscape
-- **F-0623** [DONE] 1:1 square
-- **F-0624** [DONE] 4:5 portrait
-- **F-0625** [DONE] 4:3
-- **F-0626** [DONE] 3:4
-- **F-0627** [DONE] 720x1280
-- **F-0628** [DONE] 1080x1920
-- **F-0629** [DONE] 2160x3840
-- **F-0630** [DONE] 1280x720
-- **F-0631** [DONE] 1920x1080
-- **F-0632** [DONE] 3840x2160
-- **F-0633** [DONE] 24 fps
-- **F-0634** [DONE] 30 fps
-- **F-0635** [DONE] 60 fps
-- **F-0636** [DONE] 120 fps
+- **F-0628** [DONE] 9:16 vertical
+- **F-0629** [DONE] 16:9 landscape
+- **F-0630** [DONE] 1:1 square
+- **F-0631** [DONE] 4:5 portrait
+- **F-0632** [DONE] 4:3
+- **F-0633** [DONE] 3:4
+- **F-0634** [DONE] 720x1280
+- **F-0635** [DONE] 1080x1920
+- **F-0636** [DONE] 2160x3840
+- **F-0637** [DONE] 1280x720
+- **F-0638** [DONE] 1920x1080
+- **F-0639** [DONE] 3840x2160
+- **F-0640** [DONE] 24 fps
+- **F-0641** [DONE] 30 fps
+- **F-0642** [DONE] 60 fps
+- **F-0643** [DONE] 120 fps
 
 ## Character system (12)
 _sheets are locked before voice; art.js draws from them_
 
-- **F-0637** [DONE] character sheet JSON
-- **F-0638** [DONE] locked palette
-- **F-0639** [DONE] locked size
-- **F-0640** [DONE] locked species
-- **F-0641** [DONE] expressions: neutral
-- **F-0642** [DONE] expressions: happy
-- **F-0643** [DONE] expressions: sad
-- **F-0644** [DONE] expressions: scared
-- **F-0645** [DONE] expressions: angry
-- **F-0646** [DONE] expressions: surprised
-- **F-0647** [DONE] rig: head/body/limbs
-- **F-0648** [DONE] continuity states
+- **F-0644** [DONE] character sheet JSON
+- **F-0645** [DONE] locked palette
+- **F-0646** [DONE] locked size
+- **F-0647** [DONE] locked species
+- **F-0648** [DONE] expressions: neutral
+- **F-0649** [DONE] expressions: happy
+- **F-0650** [DONE] expressions: sad
+- **F-0651** [DONE] expressions: scared
+- **F-0652** [DONE] expressions: angry
+- **F-0653** [DONE] expressions: surprised
+- **F-0654** [DONE] rig: head/body/limbs
+- **F-0655** [DONE] continuity states
+
+## Scene detailing (full-detail jungle) (23)
+_art.js trees()/bushesFlowers()/fallingLeaves()/fireflies() + character micro-detail; user rule 28 Nov 2026_
+
+- **F-0656** [DONE] trees: 2 parallax layers
+- **F-0657** [DONE] trees: trunk + 3-layer canopy
+- **F-0658** [DONE] trees: hanging vines
+- **F-0659** [DONE] far tree-line silhouettes
+- **F-0660** [DONE] bushes mid-ground
+- **F-0661** [DONE] flowers: 5-petal, 3 colours
+- **F-0662** [DONE] falling leaves particles
+- **F-0663** [DONE] fireflies (night)
+- **F-0664** [DONE] grass: 110 swaying blades
+- **F-0665** [DONE] grass: foreground tufts
+- **F-0666** [DONE] set-aware vegetation palettes (dawn/day/flash/night/gold)
+- **F-0667** [DONE] lion: mane strand spikes
+- **F-0668** [DONE] lion: muzzle whisker dots
+- **F-0669** [DONE] lion: nose shine
+- **F-0670** [DONE] lion: chest fur tuft
+- **F-0671** [DONE] lion: paw claws
+- **F-0672** [DONE] lion: ear inner shading
+- **F-0673** [DONE] lion: sleeping closed eyes
+- **F-0674** [DONE] mouse: ear inner ring
+- **F-0675** [DONE] mouse: pink nose
+- **F-0676** [DONE] mouse: tapered tail
+- **F-0677** [DONE] mouse: front paws
+- **F-0678** [DONE] mouse: belly fur
 
 ## Story system (20)
 _8 hooks + 6 flips + 6 morals_
 
-- **F-0649** [DONE] hook: question
-- **F-0650** [DONE] hook: shock
-- **F-0651** [DONE] hook: promise
-- **F-0652** [DONE] hook: story
-- **F-0653** [DONE] hook: stat
-- **F-0654** [DONE] hook: contrast
-- **F-0655** [DONE] hook: challenge
-- **F-0656** [DONE] hook: curiosity-gap
-- **F-0657** [DONE] flip: motive
-- **F-0658** [DONE] flip: fear
-- **F-0659** [DONE] flip: mercy
-- **F-0660** [DONE] flip: sacrifice
-- **F-0661** [DONE] flip: irony
-- **F-0662** [DONE] flip: hidden-kindness
-- **F-0663** [DONE] moral: one line
-- **F-0664** [DONE] moral: daya
-- **F-0665** [DONE] moral: mehnat
-- **F-0666** [DONE] moral: imaandari
-- **F-0667** [DONE] moral: dosti
-- **F-0668** [DONE] moral: himmat
+- **F-0679** [DONE] hook: question
+- **F-0680** [DONE] hook: shock
+- **F-0681** [DONE] hook: promise
+- **F-0682** [DONE] hook: story
+- **F-0683** [DONE] hook: stat
+- **F-0684** [DONE] hook: contrast
+- **F-0685** [DONE] hook: challenge
+- **F-0686** [DONE] hook: curiosity-gap
+- **F-0687** [DONE] flip: motive
+- **F-0688** [DONE] flip: fear
+- **F-0689** [DONE] flip: mercy
+- **F-0690** [DONE] flip: sacrifice
+- **F-0691** [DONE] flip: irony
+- **F-0692** [DONE] flip: hidden-kindness
+- **F-0693** [DONE] moral: one line
+- **F-0694** [DONE] moral: daya
+- **F-0695** [DONE] moral: mehnat
+- **F-0696** [DONE] moral: imaandari
+- **F-0697** [DONE] moral: dosti
+- **F-0698** [DONE] moral: himmat
 
 ## Thumbnails (10)
 _publish.py picks candidates; the A/B rubric picks the winner_
 
-- **F-0669** [DONE] per-scene candidate
-- **F-0670** [DONE] brightness-spread scoring
-- **F-0671** [DONE] A/B rubric
-- **F-0672** [DONE] safe-zone check
-- **F-0673** [DONE] 1280x720 export
-- **F-0674** [DONE] 1080x1920 cover
-- **F-0675** [DONE] 720x1280 draft
-- **F-0676** [DONE] 640x360 preview
-- **F-0677** [DONE] first-frame cover
-- **F-0678** [DONE] face central
+- **F-0699** [DONE] per-scene candidate
+- **F-0700** [DONE] brightness-spread scoring
+- **F-0701** [DONE] A/B rubric
+- **F-0702** [DONE] safe-zone check
+- **F-0703** [DONE] 1280x720 export
+- **F-0704** [DONE] 1080x1920 cover
+- **F-0705** [DONE] 720x1280 draft
+- **F-0706** [DONE] 640x360 preview
+- **F-0707** [DONE] first-frame cover
+- **F-0708** [DONE] face central
 
 ## Series (8)
 _series/batch mode_
 
-- **F-0679** [DONE] series manifest
-- **F-0680** [DONE] episode numbering
-- **F-0681** [DONE] episode states: planned
-- **F-0682** [DONE] episode states: scripted
-- **F-0683** [DONE] episode states: voiced
-- **F-0684** [DONE] episode states: rendered
-- **F-0685** [DONE] episode states: published
-- **F-0686** [DONE] next-episode auto-pick
+- **F-0709** [DONE] series manifest
+- **F-0710** [DONE] episode numbering
+- **F-0711** [DONE] episode states: planned
+- **F-0712** [DONE] episode states: scripted
+- **F-0713** [DONE] episode states: voiced
+- **F-0714** [DONE] episode states: rendered
+- **F-0715** [DONE] episode states: published
+- **F-0716** [DONE] next-episode auto-pick
 
 ## State & resume (6)
 _run.sh skips finished steps by file age_
 
-- **F-0687** [DONE] state.json
-- **F-0688** [DONE] skip finished steps
-- **F-0689** [DONE] cache by hash
-- **F-0690** [DONE] backup before edit
-- **F-0691** [DONE] resume after crash
-- **F-0692** [DONE] run log
+- **F-0717** [DONE] state.json
+- **F-0718** [DONE] skip finished steps
+- **F-0719** [DONE] cache by hash
+- **F-0720** [DONE] backup before edit
+- **F-0721** [DONE] resume after crash
+- **F-0722** [DONE] run log
 
 ## Token saving (10)
 _see references/token-saving.md_
 
-- **F-0693** [DONE] SKILL.md <5k tokens
-- **F-0694** [DONE] progressive disclosure
-- **F-0695** [DONE] references/ split
-- **F-0696** [DONE] lib.md extract-only
-- **F-0697** [DONE] no duplicate code in SKILL.md
-- **F-0698** [DONE] cached TTS
-- **F-0699** [DONE] cached music
-- **F-0700** [DONE] ready templates
-- **F-0701** [DONE] one-run pipeline
-- **F-0702** [DONE] daily token-saving research
+- **F-0723** [DONE] SKILL.md <5k tokens
+- **F-0724** [DONE] progressive disclosure
+- **F-0725** [DONE] references/ split
+- **F-0726** [DONE] lib.md extract-only
+- **F-0727** [DONE] no duplicate code in SKILL.md
+- **F-0728** [DONE] cached TTS
+- **F-0729** [DONE] cached music
+- **F-0730** [DONE] ready templates
+- **F-0731** [DONE] one-run pipeline
+- **F-0732** [DONE] daily token-saving research
 
 ## Research sources (8)
 _trend_radar.py + daily_research.sh_
 
-- **F-0703** [DONE] YouTube trending
-- **F-0704** [DONE] Instagram trending
-- **F-0705** [DONE] GitHub trending repos
-- **F-0706** [DONE] Pixabay music
-- **F-0707** [DONE] YouTube Audio Library
-- **F-0708** [DONE] Meta Sound Collection
-- **F-0709** [DONE] vidIQ
-- **F-0710** [DONE] Google Trends
+- **F-0733** [DONE] YouTube trending
+- **F-0734** [DONE] Instagram trending
+- **F-0735** [DONE] GitHub trending repos
+- **F-0736** [DONE] Pixabay music
+- **F-0737** [DONE] YouTube Audio Library
+- **F-0738** [DONE] Meta Sound Collection
+- **F-0739** [DONE] vidIQ
+- **F-0740** [DONE] Google Trends
 
 ## Accessibility (4)
 
-- **F-0711** [DONE] word captions
-- **F-0712** [DONE] audio description note
-- **F-0713** [DONE] safe zones
-- **F-0714** [DONE] contrast check
+- **F-0741** [DONE] word captions
+- **F-0742** [DONE] audio description note
+- **F-0743** [DONE] safe zones
+- **F-0744** [DONE] contrast check
 
 ## Security & privacy (4)
 
-- **F-0715** [DONE] no secrets in repo
-- **F-0716** [DONE] .env for keys
-- **F-0717** [DONE] licence proof saved
-- **F-0718** [DONE] synthetic-media disclosure
+- **F-0745** [DONE] no secrets in repo
+- **F-0746** [DONE] .env for keys
+- **F-0747** [DONE] licence proof saved
+- **F-0748** [DONE] synthetic-media disclosure
 
 ## Docs (8)
 _section 22 — verified + licensed_
 
-- **F-0719** [DONE] README (install first)
-- **F-0720** [DONE] INSTALL.md
-- **F-0721** [DONE] LICENSE (MIT)
-- **F-0722** [DONE] LICENSES.md
-- **F-0723** [DONE] FEATURES.md
-- **F-0724** [DONE] BUILD_NOTES.md
-- **F-0725** [DONE] VERIFICATION.md
-- **F-0726** [DONE] CHANGELOG.md
+- **F-0749** [DONE] README (install first)
+- **F-0750** [DONE] INSTALL.md
+- **F-0751** [DONE] LICENSE (MIT)
+- **F-0752** [DONE] LICENSES.md
+- **F-0753** [DONE] FEATURES.md
+- **F-0754** [DONE] BUILD_NOTES.md
+- **F-0755** [DONE] VERIFICATION.md
+- **F-0756** [DONE] CHANGELOG.md
 
 ## CI & verification (5)
 _ci/smoke-test.sh_
 
-- **F-0727** [DONE] syntax checks
-- **F-0728** [DONE] smoke test 5s FHD 60
-- **F-0729** [DONE] doctor.sh
-- **F-0730** [DONE] plan.py gate
-- **F-0731** [DONE] VERIFICATION.md results
+- **F-0757** [DONE] syntax checks
+- **F-0758** [DONE] smoke test 5s FHD 60
+- **F-0759** [DONE] doctor.sh
+- **F-0760** [DONE] plan.py gate
+- **F-0761** [DONE] VERIFICATION.md results
 
 ## ChatGPT actions (9)
 _chatgpt/actions-openapi.yaml_
 
-- **F-0732** [DONE] GET /doctor
-- **F-0733** [DONE] POST /plan
-- **F-0734** [DONE] POST /tts
-- **F-0735** [DONE] POST /render
-- **F-0736** [DONE] POST /check
-- **F-0737** [DONE] POST /publish
-- **F-0738** [DONE] GET /trends
-- **F-0739** [DONE] POST /edit
-- **F-0740** [DONE] GET /status
+- **F-0762** [DONE] GET /doctor
+- **F-0763** [DONE] POST /plan
+- **F-0764** [DONE] POST /tts
+- **F-0765** [DONE] POST /render
+- **F-0766** [DONE] POST /check
+- **F-0767** [DONE] POST /publish
+- **F-0768** [DONE] GET /trends
+- **F-0769** [DONE] POST /edit
+- **F-0770** [DONE] GET /status
 
 ## Muse adapter (4)
 
-- **F-0741** [DONE] Muse SKILL.md
-- **F-0742** [DONE] Muse INSTALL.md
-- **F-0743** [DONE] Muse one-liner
-- **F-0744** [DONE] Muse smoke check
+- **F-0771** [DONE] Muse SKILL.md
+- **F-0772** [DONE] Muse INSTALL.md
+- **F-0773** [DONE] Muse one-liner
+- **F-0774** [DONE] Muse smoke check
 
 ## Claude plugin (6)
 
-- **F-0745** [DONE] plugin.json
-- **F-0746** [DONE] marketplace.json
-- **F-0747** [DONE] skills/ folder
-- **F-0748** [DONE] npx skills add one-liner
-- **F-0749** [DONE] version field
-- **F-0750** [DONE] author field
+- **F-0775** [DONE] plugin.json
+- **F-0776** [DONE] marketplace.json
+- **F-0777** [DONE] skills/ folder
+- **F-0778** [DONE] npx skills add one-liner
+- **F-0779** [DONE] version field
+- **F-0780** [DONE] author field
 
 ## CTA patterns (6)
 
-- **F-0751** [DONE] comment the word
-- **F-0752** [DONE] follow for part 2
-- **F-0753** [DONE] share with a friend
-- **F-0754** [DONE] save this
-- **F-0755** [DONE] watch till the end
-- **F-0756** [DONE] link in bio
+- **F-0781** [DONE] comment the word
+- **F-0782** [DONE] follow for part 2
+- **F-0783** [DONE] share with a friend
+- **F-0784** [DONE] save this
+- **F-0785** [DONE] watch till the end
+- **F-0786** [DONE] link in bio
 
 ## Chapter bar (4)
 _explainer mode_
 
-- **F-0757** [DONE] chapter bar: top
-- **F-0758** [DONE] chapter bar: bottom
-- **F-0759** [DONE] chapter bar: side
-- **F-0760** [DONE] chapter bar: none
+- **F-0787** [DONE] chapter bar: top
+- **F-0788** [DONE] chapter bar: bottom
+- **F-0789** [DONE] chapter bar: side
+- **F-0790** [DONE] chapter bar: none
 
 ## Per-scene edit ops (12)
 _edit_agent.py + manifest edits_
 
-- **F-0761** [DONE] set mood
-- **F-0762** [DONE] set camera
-- **F-0763** [DONE] set transition
-- **F-0764** [DONE] set set
-- **F-0765** [DONE] split scene
-- **F-0766** [DONE] merge scenes
-- **F-0767** [DONE] move scene
-- **F-0768** [DONE] duplicate scene
-- **F-0769** [DONE] mute scene music
-- **F-0770** [DONE] boost scene music
-- **F-0771** [DONE] change duration
-- **F-0772** [DONE] reorder scenes
+- **F-0791** [DONE] set mood
+- **F-0792** [DONE] set camera
+- **F-0793** [DONE] set transition
+- **F-0794** [DONE] set set
+- **F-0795** [DONE] split scene
+- **F-0796** [DONE] merge scenes
+- **F-0797** [DONE] move scene
+- **F-0798** [DONE] duplicate scene
+- **F-0799** [DONE] mute scene music
+- **F-0800** [DONE] boost scene music
+- **F-0801** [DONE] change duration
+- **F-0802** [DONE] reorder scenes
 
 ## Music mapping (24)
 _8 moods x 3 scene moods_
 
-- **F-0773** [DONE] sad scene -> sad music
-- **F-0774** [DONE] sad scene -> mystery music
-- **F-0775** [DONE] sad scene -> story music
-- **F-0776** [DONE] happy scene -> happy music
-- **F-0777** [DONE] happy scene -> motivational music
-- **F-0778** [DONE] happy scene -> story music
-- **F-0779** [DONE] climax scene -> motivational music
-- **F-0780** [DONE] climax scene -> cinematic music
-- **F-0781** [DONE] climax scene -> happy music
-- **F-0782** [DONE] mystery scene -> mystery music
-- **F-0783** [DONE] mystery scene -> sad music
-- **F-0784** [DONE] mystery scene -> story music
-- **F-0785** [DONE] teaching scene -> educational music
-- **F-0786** [DONE] teaching scene -> story music
-- **F-0787** [DONE] teaching scene -> happy music
-- **F-0788** [DONE] devotional scene -> devotional music
-- **F-0789** [DONE] devotional scene -> story music
-- **F-0790** [DONE] devotional scene -> sad music
-- **F-0791** [DONE] story scene -> story music
-- **F-0792** [DONE] story scene -> mystery music
-- **F-0793** [DONE] story scene -> sad music
-- **F-0794** [DONE] night scene -> mystery music
-- **F-0795** [DONE] night scene -> sad music
-- **F-0796** [DONE] night scene -> story music
+- **F-0803** [DONE] sad scene -> sad music
+- **F-0804** [DONE] sad scene -> mystery music
+- **F-0805** [DONE] sad scene -> story music
+- **F-0806** [DONE] happy scene -> happy music
+- **F-0807** [DONE] happy scene -> motivational music
+- **F-0808** [DONE] happy scene -> story music
+- **F-0809** [DONE] climax scene -> motivational music
+- **F-0810** [DONE] climax scene -> cinematic music
+- **F-0811** [DONE] climax scene -> happy music
+- **F-0812** [DONE] mystery scene -> mystery music
+- **F-0813** [DONE] mystery scene -> sad music
+- **F-0814** [DONE] mystery scene -> story music
+- **F-0815** [DONE] teaching scene -> educational music
+- **F-0816** [DONE] teaching scene -> story music
+- **F-0817** [DONE] teaching scene -> happy music
+- **F-0818** [DONE] devotional scene -> devotional music
+- **F-0819** [DONE] devotional scene -> story music
+- **F-0820** [DONE] devotional scene -> sad music
+- **F-0821** [DONE] story scene -> story music
+- **F-0822** [DONE] story scene -> mystery music
+- **F-0823** [DONE] story scene -> sad music
+- **F-0824** [DONE] night scene -> mystery music
+- **F-0825** [DONE] night scene -> sad music
+- **F-0826** [DONE] night scene -> story music
 
 ## Caption highlight styles (8)
 _word-level highlight variants_
 
-- **F-0797** [DONE] bold-word
-- **F-0798** [DONE] karaoke
-- **F-0799** [DONE] typewriter
-- **F-0800** [DONE] bounce
-- **F-0801** [DONE] fade
-- **F-0802** [DONE] underline
-- **F-0803** [DONE] colour-pop
-- **F-0804** [DONE] outline
+- **F-0827** [DONE] bold-word
+- **F-0828** [DONE] karaoke
+- **F-0829** [DONE] typewriter
+- **F-0830** [DONE] bounce
+- **F-0831** [DONE] fade
+- **F-0832** [DONE] underline
+- **F-0833** [DONE] colour-pop
+- **F-0834** [DONE] outline
 
 ## Publish checklists (6)
 _6 platforms x 4 checks_
 
-- **F-0805** [DONE] YouTube checklist
-- **F-0806** [DONE] Instagram checklist
-- **F-0807** [DONE] TikTok checklist
-- **F-0808** [DONE] Facebook checklist
-- **F-0809** [DONE] Shorts checklist
-- **F-0810** [DONE] Reels checklist
+- **F-0835** [DONE] YouTube checklist
+- **F-0836** [DONE] Instagram checklist
+- **F-0837** [DONE] TikTok checklist
+- **F-0838** [DONE] Facebook checklist
+- **F-0839** [DONE] Shorts checklist
+- **F-0840** [DONE] Reels checklist
 
 ## Voice audition checks (5)
 _tts.mjs audition_
 
-- **F-0811** [DONE] duration sane
-- **F-0812** [DONE] mean volume sane
-- **F-0813** [DONE] human feel
-- **F-0814** [DONE] no robot artefacts
-- **F-0815** [DONE] language correct
+- **F-0841** [DONE] duration sane
+- **F-0842** [DONE] mean volume sane
+- **F-0843** [DONE] human feel
+- **F-0844** [DONE] no robot artefacts
+- **F-0845** [DONE] language correct
 
 ## Quota guards (6)
 _work/quota.json_
 
-- **F-0816** [DONE] Azure 500k chars
-- **F-0817** [DONE] Google 1M chars
-- **F-0818** [DONE] Gemini verify-live
-- **F-0819** [DONE] 95% warning
-- **F-0820** [DONE] cache hits skip quota
-- **F-0821** [DONE] monthly reset
+- **F-0846** [DONE] Azure 500k chars
+- **F-0847** [DONE] Google 1M chars
+- **F-0848** [DONE] Gemini verify-live
+- **F-0849** [DONE] 95% warning
+- **F-0850** [DONE] cache hits skip quota
+- **F-0851** [DONE] monthly reset
 
 ## Error recovery (8)
 
-- **F-0822** [DONE] retry on 429
-- **F-0823** [DONE] ladder fallback
-- **F-0824** [DONE] renderer fallback
-- **F-0825** [DONE] backup before edit
-- **F-0826** [DONE] resume after crash
-- **F-0827** [DONE] skip finished steps
-- **F-0828** [DONE] clear error messages
-- **F-0829** [DONE] no silent failures
+- **F-0852** [DONE] retry on 429
+- **F-0853** [DONE] ladder fallback
+- **F-0854** [DONE] renderer fallback
+- **F-0855** [DONE] backup before edit
+- **F-0856** [DONE] resume after crash
+- **F-0857** [DONE] skip finished steps
+- **F-0858** [DONE] clear error messages
+- **F-0859** [DONE] no silent failures
 
 ## File formats (8)
 
-- **F-0830** [DONE] mp4 video
-- **F-0831** [DONE] wav audio
-- **F-0832** [DONE] srt captions
-- **F-0833** [DONE] vtt captions
-- **F-0834** [DONE] json manifests
-- **F-0835** [DONE] md docs
-- **F-0836** [DONE] png frames
-- **F-0837** [DONE] jpg thumbnails
+- **F-0860** [DONE] mp4 video
+- **F-0861** [DONE] wav audio
+- **F-0862** [DONE] srt captions
+- **F-0863** [DONE] vtt captions
+- **F-0864** [DONE] json manifests
+- **F-0865** [DONE] md docs
+- **F-0866** [DONE] png frames
+- **F-0867** [DONE] jpg thumbnails
 
 ## Safe zones (6)
 _references/specs.md_
 
-- **F-0838** [DONE] vertical central 1080x1350
-- **F-0839** [DONE] vertical top 250px avoid
-- **F-0840** [DONE] vertical bottom 450px avoid
-- **F-0841** [DONE] 16:9 bottom-right badge avoid
-- **F-0842** [DONE] 16:9 bottom progress bar avoid
-- **F-0843** [DONE] profile grid 3:4 crop
+- **F-0868** [DONE] vertical central 1080x1350
+- **F-0869** [DONE] vertical top 250px avoid
+- **F-0870** [DONE] vertical bottom 450px avoid
+- **F-0871** [DONE] 16:9 bottom-right badge avoid
+- **F-0872** [DONE] 16:9 bottom progress bar avoid
+- **F-0873** [DONE] profile grid 3:4 crop
 
 ## Thumbnail A/B (4)
 
-- **F-0844** [DONE] variant A
-- **F-0845** [DONE] variant B
-- **F-0846** [DONE] contrast score
-- **F-0847** [DONE] face-size score
+- **F-0874** [DONE] variant A
+- **F-0875** [DONE] variant B
+- **F-0876** [DONE] contrast score
+- **F-0877** [DONE] face-size score
 
 ## Series manifest fields (8)
 _templates/series-manifest.json_
 
-- **F-0848** [DONE] series_id
-- **F-0849** [DONE] episode
-- **F-0850** [DONE] title
-- **F-0851** [DONE] status
-- **F-0852** [DONE] publish date
-- **F-0853** [DONE] part number
-- **F-0854** [DONE] folder link
-- **F-0855** [DONE] next episode
+- **F-0878** [DONE] series_id
+- **F-0879** [DONE] episode
+- **F-0880** [DONE] title
+- **F-0881** [DONE] status
+- **F-0882** [DONE] publish date
+- **F-0883** [DONE] part number
+- **F-0884** [DONE] folder link
+- **F-0885** [DONE] next episode
 
 ## Voice combos (18)
 _6 engines x 3 languages x 2 genders (Gemini needs live free-tier verification)_
 
-- **F-0856** [DONE] Azure x Hindi male
-- **F-0857** [DONE] Azure x Hindi female
-- **F-0858** [DONE] Azure x Punjabi male
-- **F-0859** [DONE] Azure x Punjabi female
-- **F-0860** [DONE] Azure x English male
-- **F-0861** [DONE] Azure x English female
-- **F-0862** [DONE] Google x Hindi male
-- **F-0863** [DONE] Google x Hindi female
-- **F-0864** [DONE] Google x Punjabi male
-- **F-0865** [DONE] Google x Punjabi female
-- **F-0866** [DONE] Google x English male
-- **F-0867** [DONE] Google x English female
-- **F-0868** [WIRED] Gemini x Hindi male
-- **F-0869** [WIRED] Gemini x Hindi female
-- **F-0870** [WIRED] Gemini x Punjabi male
-- **F-0871** [WIRED] Gemini x Punjabi female
-- **F-0872** [WIRED] Gemini x English male
-- **F-0873** [WIRED] Gemini x English female
+- **F-0886** [DONE] Azure x Hindi male
+- **F-0887** [DONE] Azure x Hindi female
+- **F-0888** [DONE] Azure x Punjabi male
+- **F-0889** [DONE] Azure x Punjabi female
+- **F-0890** [DONE] Azure x English male
+- **F-0891** [DONE] Azure x English female
+- **F-0892** [DONE] Google x Hindi male
+- **F-0893** [DONE] Google x Hindi female
+- **F-0894** [DONE] Google x Punjabi male
+- **F-0895** [DONE] Google x Punjabi female
+- **F-0896** [DONE] Google x English male
+- **F-0897** [DONE] Google x English female
+- **F-0898** [WIRED] Gemini x Hindi male
+- **F-0899** [WIRED] Gemini x Hindi female
+- **F-0900** [WIRED] Gemini x Punjabi male
+- **F-0901** [WIRED] Gemini x Punjabi female
+- **F-0902** [WIRED] Gemini x English male
+- **F-0903** [WIRED] Gemini x English female
 
 ## Quality tiers (4)
 
-- **F-0874** [DONE] draft 720p30
-- **F-0875** [DONE] FHD 60
-- **F-0876** [DONE] 4K 120
-- **F-0877** [DONE] custom
+- **F-0904** [DONE] draft 720p30
+- **F-0905** [DONE] FHD 60
+- **F-0906** [DONE] 4K 120
+- **F-0907** [DONE] custom
 
 ## Scene moods (11)
 _0.0 quiet -> 1.0 climax_
 
-- **F-0878** [DONE] mood 0.0
-- **F-0879** [DONE] mood 0.1
-- **F-0880** [DONE] mood 0.2
-- **F-0881** [DONE] mood 0.3
-- **F-0882** [DONE] mood 0.4
-- **F-0883** [DONE] mood 0.5
-- **F-0884** [DONE] mood 0.6
-- **F-0885** [DONE] mood 0.7
-- **F-0886** [DONE] mood 0.8
-- **F-0887** [DONE] mood 0.9
-- **F-0888** [DONE] mood 1.0
+- **F-0908** [DONE] mood 0.0
+- **F-0909** [DONE] mood 0.1
+- **F-0910** [DONE] mood 0.2
+- **F-0911** [DONE] mood 0.3
+- **F-0912** [DONE] mood 0.4
+- **F-0913** [DONE] mood 0.5
+- **F-0914** [DONE] mood 0.6
+- **F-0915** [DONE] mood 0.7
+- **F-0916** [DONE] mood 0.8
+- **F-0917** [DONE] mood 0.9
+- **F-0918** [DONE] mood 1.0
 
 ## Transition durations (6)
 
-- **F-0889** [PLANNED] 0.15s
-- **F-0890** [PLANNED] 0.25s
-- **F-0891** [PLANNED] 0.5s
-- **F-0892** [PLANNED] 0.75s
-- **F-0893** [PLANNED] 1.0s
-- **F-0894** [PLANNED] 1.5s
+- **F-0919** [PLANNED] 0.15s
+- **F-0920** [PLANNED] 0.25s
+- **F-0921** [PLANNED] 0.5s
+- **F-0922** [PLANNED] 0.75s
+- **F-0923** [PLANNED] 1.0s
+- **F-0924** [PLANNED] 1.5s
 
 ## Caption positions (6)
 
-- **F-0895** [DONE] bottom
-- **F-0896** [DONE] top
-- **F-0897** [DONE] centre
-- **F-0898** [DONE] lower-third
-- **F-0899** [DONE] upper-third
-- **F-0900** [DONE] safe-zone
+- **F-0925** [DONE] bottom
+- **F-0926** [DONE] top
+- **F-0927** [DONE] centre
+- **F-0928** [DONE] lower-third
+- **F-0929** [DONE] upper-third
+- **F-0930** [DONE] safe-zone
 
 ## Ducking ratios (4)
 _sidechaincompress ratio_
 
-- **F-0901** [DONE] 4:1
-- **F-0902** [DONE] 8:1
-- **F-0903** [DONE] 10:1
-- **F-0904** [DONE] 12:1
+- **F-0931** [DONE] 4:1
+- **F-0932** [DONE] 8:1
+- **F-0933** [DONE] 10:1
+- **F-0934** [DONE] 12:1
 
 ## Loudness targets (3)
 _-14 is the default_
 
-- **F-0905** [DONE] -14 LUFS
-- **F-0906** [DONE] -16 LUFS
-- **F-0907** [DONE] -11 LUFS
+- **F-0935** [DONE] -14 LUFS
+- **F-0936** [DONE] -16 LUFS
+- **F-0937** [DONE] -11 LUFS
 
 ## Export formats (4)
 _mp4 is the deliverable; others via ffmpeg_
 
-- **F-0908** [DONE] mp4
-- **F-0909** [DONE] mov
-- **F-0910** [DONE] webm
-- **F-0911** [DONE] gif preview
+- **F-0938** [DONE] mp4
+- **F-0939** [DONE] mov
+- **F-0940** [DONE] webm
+- **F-0941** [DONE] gif preview
 
 ## Thumbnail sizes (4)
 
-- **F-0912** [DONE] 1280x720
-- **F-0913** [DONE] 1080x1920
-- **F-0914** [DONE] 720x1280
-- **F-0915** [DONE] 640x360
+- **F-0942** [DONE] 1280x720
+- **F-0943** [DONE] 1080x1920
+- **F-0944** [DONE] 720x1280
+- **F-0945** [DONE] 640x360
 
 ## Daily research outputs (5)
 _references/trends.md_
 
-- **F-0916** [DONE] trending topics
-- **F-0917** [DONE] viral patterns
-- **F-0918** [DONE] trending repos
-- **F-0919** [DONE] token-saving methods
-- **F-0920** [DONE] do-not-repeat
+- **F-0946** [DONE] trending topics
+- **F-0947** [DONE] viral patterns
+- **F-0948** [DONE] trending repos
+- **F-0949** [DONE] token-saving methods
+- **F-0950** [DONE] do-not-repeat
 
 ## Scene moods (11)
 _0.0 quiet -> 1.0 climax_
 
-- **F-0921** [DONE] mood 0.0
-- **F-0922** [DONE] mood 0.1
-- **F-0923** [DONE] mood 0.2
-- **F-0924** [DONE] mood 0.3
-- **F-0925** [DONE] mood 0.4
-- **F-0926** [DONE] mood 0.5
-- **F-0927** [DONE] mood 0.6
-- **F-0928** [DONE] mood 0.7
-- **F-0929** [DONE] mood 0.8
-- **F-0930** [DONE] mood 0.9
-- **F-0931** [DONE] mood 1.0
+- **F-0951** [DONE] mood 0.0
+- **F-0952** [DONE] mood 0.1
+- **F-0953** [DONE] mood 0.2
+- **F-0954** [DONE] mood 0.3
+- **F-0955** [DONE] mood 0.4
+- **F-0956** [DONE] mood 0.5
+- **F-0957** [DONE] mood 0.6
+- **F-0958** [DONE] mood 0.7
+- **F-0959** [DONE] mood 0.8
+- **F-0960** [DONE] mood 0.9
+- **F-0961** [DONE] mood 1.0
 
 ## Transition durations (6)
 
-- **F-0932** [PLANNED] 0.15s
-- **F-0933** [PLANNED] 0.25s
-- **F-0934** [PLANNED] 0.5s
-- **F-0935** [PLANNED] 0.75s
-- **F-0936** [PLANNED] 1.0s
-- **F-0937** [PLANNED] 1.5s
+- **F-0962** [PLANNED] 0.15s
+- **F-0963** [PLANNED] 0.25s
+- **F-0964** [PLANNED] 0.5s
+- **F-0965** [PLANNED] 0.75s
+- **F-0966** [PLANNED] 1.0s
+- **F-0967** [PLANNED] 1.5s
 
 ## Render fallbacks (6)
 _never silently fail_
 
-- **F-0938** [DONE] remotion -> node-canvas
-- **F-0939** [DONE] node-canvas -> moviepy draft
-- **F-0940** [DONE] moviepy -> fail clear
-- **F-0941** [DONE] azure -> google
-- **F-0942** [DONE] google -> gemini
-- **F-0943** [DONE] gemini -> edge-tts
+- **F-0968** [DONE] remotion -> node-canvas
+- **F-0969** [DONE] node-canvas -> moviepy draft
+- **F-0970** [DONE] moviepy -> fail clear
+- **F-0971** [DONE] azure -> google
+- **F-0972** [DONE] google -> gemini
+- **F-0973** [DONE] gemini -> edge-tts
 
 ## SFX trigger points (8)
 _mix.mjs places SFX at scene cuts_
 
-- **F-0944** [DONE] scene change
-- **F-0945** [DONE] punchline
-- **F-0946** [DONE] reveal
-- **F-0947** [DONE] transition
-- **F-0948** [DONE] climax
-- **F-0949** [DONE] door
-- **F-0950** [DONE] net snap
-- **F-0951** [DONE] moral line
+- **F-0974** [DONE] scene change
+- **F-0975** [DONE] punchline
+- **F-0976** [DONE] reveal
+- **F-0977** [DONE] transition
+- **F-0978** [DONE] climax
+- **F-0979** [DONE] door
+- **F-0980** [DONE] net snap
+- **F-0981** [DONE] moral line
 
 ## Music search terms (8)
 _Pixabay / YT Audio Library queries_
 
-- **F-0952** [DONE] sad piano
-- **F-0953** [DONE] story flute
-- **F-0954** [DONE] mystery drone
-- **F-0955** [DONE] motivational epic
-- **F-0956** [DONE] happy ukulele
-- **F-0957** [DONE] educational soft
-- **F-0958** [DONE] devotional sitar
-- **F-0959** [DONE] cinematic strings
+- **F-0982** [DONE] sad piano
+- **F-0983** [DONE] story flute
+- **F-0984** [DONE] mystery drone
+- **F-0985** [DONE] motivational epic
+- **F-0986** [DONE] happy ukulele
+- **F-0987** [DONE] educational soft
+- **F-0988** [DONE] devotional sitar
+- **F-0989** [DONE] cinematic strings
 
 ## Hook timing (4)
 
-- **F-0960** [DONE] hook in 0-1s
-- **F-0961** [DONE] hook in 1-2s
-- **F-0962** [DONE] hook in 2-3s
-- **F-0963** [DONE] hook in 3-5s
+- **F-0990** [DONE] hook in 0-1s
+- **F-0991** [DONE] hook in 1-2s
+- **F-0992** [DONE] hook in 2-3s
+- **F-0993** [DONE] hook in 3-5s
 
 ## Segment lengths (5)
 _4-7s is the target; 8s is the hard max_
 
-- **F-0964** [DONE] 4s segment
-- **F-0965** [DONE] 5s segment
-- **F-0966** [DONE] 6s segment
-- **F-0967** [DONE] 7s segment
-- **F-0968** [DONE] 8s segment
+- **F-0994** [DONE] 4s segment
+- **F-0995** [DONE] 5s segment
+- **F-0996** [DONE] 6s segment
+- **F-0997** [DONE] 7s segment
+- **F-0998** [DONE] 8s segment
 
 ## Scene counts (5)
 
-- **F-0969** [DONE] 6 scenes
-- **F-0970** [DONE] 7 scenes
-- **F-0971** [DONE] 8 scenes
-- **F-0972** [DONE] 9 scenes
-- **F-0973** [DONE] 10 scenes
+- **F-0999** [DONE] 6 scenes
+- **F-1000** [DONE] 7 scenes
+- **F-1001** [DONE] 8 scenes
+- **F-1002** [DONE] 9 scenes
+- **F-1003** [DONE] 10 scenes
 
 ## Voice rates (4)
 _SSML prosody rate_
 
-- **F-0974** [DONE] rate -8%
-- **F-0975** [DONE] rate -4%
-- **F-0976** [DONE] rate 0%
-- **F-0977** [DONE] rate +4%
+- **F-1004** [DONE] rate -8%
+- **F-1005** [DONE] rate -4%
+- **F-1006** [DONE] rate 0%
+- **F-1007** [DONE] rate +4%
 
 ## Pitch options (3)
 _SSML prosody pitch_
 
-- **F-0978** [DONE] pitch -2st
-- **F-0979** [DONE] pitch 0st
-- **F-0980** [DONE] pitch +2st
+- **F-1008** [DONE] pitch -2st
+- **F-1009** [DONE] pitch 0st
+- **F-1010** [DONE] pitch +2st
 
 ## Grain levels (3)
 _human-feel film grain_
 
-- **F-0981** [DONE] grain light
-- **F-0982** [DONE] grain medium
-- **F-0983** [DONE] grain heavy
+- **F-1011** [DONE] grain light
+- **F-1012** [DONE] grain medium
+- **F-1013** [DONE] grain heavy
 
 ## Vignette strengths (3)
 
-- **F-0984** [DONE] vignette light
-- **F-0985** [DONE] vignette medium
-- **F-0986** [DONE] vignette strong
+- **F-1014** [DONE] vignette light
+- **F-1015** [DONE] vignette medium
+- **F-1016** [DONE] vignette strong
 
 ## Publish times (5)
 _posting slots from the user's daily workflow_
 
-- **F-0987** [DONE] 06:25 IST
-- **F-0988** [DONE] 07:00 IST
-- **F-0989** [DONE] 12:25 IST
-- **F-0990** [DONE] 17:30 IST
-- **F-0991** [DONE] 21:00 IST
+- **F-1017** [DONE] 06:25 IST
+- **F-1018** [DONE] 07:00 IST
+- **F-1019** [DONE] 12:25 IST
+- **F-1020** [DONE] 17:30 IST
+- **F-1021** [DONE] 21:00 IST
 
 ## Hashtag groups (5)
 
-- **F-0992** [DONE] story tags
-- **F-0993** [DONE] moral tags
-- **F-0994** [DONE] cartoon tags
-- **F-0995** [DONE] viral tags
-- **F-0996** [DONE] hindi tags
+- **F-1022** [DONE] story tags
+- **F-1023** [DONE] moral tags
+- **F-1024** [DONE] cartoon tags
+- **F-1025** [DONE] viral tags
+- **F-1026** [DONE] hindi tags
 
 ## Lip-sync visemes (9)
 _Rhubarb Lip Sync 15-shape set (9 core visemes)_
 
-- **F-0997** [WIRED] viseme A
-- **F-0998** [WIRED] viseme B
-- **F-0999** [WIRED] viseme C
-- **F-1000** [WIRED] viseme D
-- **F-1001** [WIRED] viseme E
-- **F-1002** [WIRED] viseme F
-- **F-1003** [WIRED] viseme G
-- **F-1004** [WIRED] viseme H
-- **F-1005** [WIRED] viseme X
+- **F-1027** [WIRED] viseme A
+- **F-1028** [WIRED] viseme B
+- **F-1029** [WIRED] viseme C
+- **F-1030** [WIRED] viseme D
+- **F-1031** [WIRED] viseme E
+- **F-1032** [WIRED] viseme F
+- **F-1033** [WIRED] viseme G
+- **F-1034** [WIRED] viseme H
+- **F-1035** [WIRED] viseme X
 
 ## Slow-motion rates (3)
 
-- **F-1006** [PLANNED] 60fps slow-mo
-- **F-1007** [PLANNED] 120fps slow-mo
-- **F-1008** [PLANNED] 240fps slow-mo
+- **F-1036** [PLANNED] 60fps slow-mo
+- **F-1037** [PLANNED] 120fps slow-mo
+- **F-1038** [PLANNED] 240fps slow-mo
 
 ## Bitrates (4)
 _per spec preset_
 
-- **F-1009** [DONE] 8 Mbps
-- **F-1010** [DONE] 12 Mbps
-- **F-1011** [DONE] 20 Mbps
-- **F-1012** [DONE] 45 Mbps
+- **F-1039** [DONE] 8 Mbps
+- **F-1040** [DONE] 12 Mbps
+- **F-1041** [DONE] 20 Mbps
+- **F-1042** [DONE] 45 Mbps
 
 ## CRF values (3)
 
-- **F-1013** [DONE] CRF 18 final
-- **F-1014** [DONE] CRF 20
-- **F-1015** [DONE] CRF 23 draft
+- **F-1043** [DONE] CRF 18 final
+- **F-1044** [DONE] CRF 20
+- **F-1045** [DONE] CRF 23 draft

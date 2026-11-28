@@ -41,7 +41,22 @@ for (const g of tl.segs) {
 const sil = [...fx(['-i', 'work/voice_full.wav', '-af', 'silencedetect=n=-45dB:d=1.0', '-f', 'null', '-']).stderr.matchAll(/silence_start: ([\d.]+)/g)].map((m) => +m[1]).filter((s) => s < tl.total - 1.2);
 if (sil.length) bad.push('silence >1s at ' + sil.map((s) => s.toFixed(1)).join(','));
 const artSrc = fs.readFileSync('src/art.js', 'utf8').replace(/\/\/.*$/gm, ''); // strip comments — a comment naming fillText is not a call
-if (/\.fillText\s*\(|\.strokeText\s*\(|<text/.test(artSrc)) bad.push('text drawing found in src/art.js (video must have NO on-screen text)');
+if (/\.fillText\s*\(|\.strokeText\s*\(|<text/.test(artSrc)) bad.push('text drawing found in src/art.js (art.js must stay text-free; captions live in src/captions-draw.js only)');
+// Captions are a PER-VIDEO TOGGLE (timeline.json `captions.enabled`).
+// ON: captions are intentional — words.json must exist and cover the timeline.
+// OFF: the video must have NO on-screen text at all (zero-text story reels).
+const CAPS = tl.captions && tl.captions.enabled === true;
+if (CAPS) {
+  if (!fs.existsSync('work/words.json')) bad.push('captions enabled but work/words.json missing — run python3 scripts/captions.py');
+  else {
+    const words = JSON.parse(fs.readFileSync('work/words.json', 'utf8')).words || [];
+    if (!words.length) bad.push('captions enabled but work/words.json has 0 words');
+    else if (Math.abs(words[words.length - 1].end - tl.total) > 2.5) warn.push(`last caption word ends ${words[words.length - 1].end.toFixed(1)}s vs total ${tl.total}s — check tail coverage`);
+    console.log(`captions ON: ${words.length} words, style ${tl.captions.style || 'pill-amber'}`);
+  }
+} else {
+  console.log('captions OFF — zero on-screen text expected');
+}
 // Continuity: scene N+1 start == scene N end (from the manifest, when present).
 for (let i = 0; i < tl.scenes.length - 1; i++) {
   const end = tl.scenes[i].end_state, start = tl.scenes[i + 1].start_state;
