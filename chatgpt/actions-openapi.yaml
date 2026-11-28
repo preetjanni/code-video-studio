@@ -1,0 +1,135 @@
+openapi: 3.1.0
+info:
+  title: code-video-studio actions
+  description: Local actions server for the code-video-studio skill. Runs only the skill's own scripts on the user's machine. Never sends credentials anywhere.
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8787
+    description: Local actions server (python3 scripts/gpt_actions_server.py)
+paths:
+  /doctor:
+    get:
+      operationId: doctor
+      summary: Capability check — prints the machine tier and what is missing
+      responses:
+        '200':
+          description: Doctor output
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunResult' }
+  /plan:
+    post:
+      operationId: plan
+      summary: Validate project-plan.md (hook, topic, characters, continuity, music, QA)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plan: { type: string, description: 'Full project-plan.md text' }
+              required: [plan]
+      responses:
+        '200':
+          description: Plan score — exit 0 passes, 1 means fix the plan first
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunResult' }
+  /tts:
+    post:
+      operationId: tts
+      summary: Render voice segments (full free TTS ladder) from script.json
+      responses:
+        '200':
+          description: TTS result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunResult' }
+  /render:
+    post:
+      operationId: render
+      summary: Render the video (engine picker + Remotion/Node-canvas/Termux path)
+      responses:
+        '200':
+          description: Render result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunResult' }
+  /check:
+    post:
+      operationId: check
+      summary: Frame-by-frame QA (auto checks + pixel QA + report)
+      responses:
+        '200':
+          description: QA result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunResult' }
+  /publish:
+    post:
+      operationId: publish
+      summary: Generate the publish pack (title, description, hashtags, thumbnails, checklist)
+      responses:
+        '200':
+          description: Publish pack result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunResult' }
+  /trends:
+    get:
+      operationId: trends
+      summary: Read the current trends file (tail)
+      responses:
+        '200':
+          description: Trends text
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  trends: { type: string }
+  /edit:
+    post:
+      operationId: edit
+      summary: Editing-agent mode — describe the edit in words
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                instruction: { type: string, description: 'e.g. "music louder in scene 3", "cut scene 2 at 5s", "remove silences"' }
+              required: [instruction]
+      responses:
+        '200':
+          description: Edit result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunResult' }
+  /status:
+    get:
+      operationId: status
+      summary: Project status + which output files exist
+      responses:
+        '200':
+          description: Status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  status: { type: string }
+                  files: { type: object, additionalProperties: { type: boolean } }
+components:
+  schemas:
+    RunResult:
+      type: object
+      properties:
+        ok: { type: boolean }
+        code: { type: integer }
+        stdout: { type: string }
+        stderr: { type: string }

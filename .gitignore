@@ -1,0 +1,8 @@
+# Build outputs + installed deps — never commit these
+node_modules/
+work/
+out/
+variants/
+*.log
+.DS_Store
+__pycache__/
