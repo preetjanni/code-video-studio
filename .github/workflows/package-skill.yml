@@ -1,0 +1,26 @@
+name: package-skill
+on:
+  push:
+    branches: [main]
+    paths: [SKILL.md, scripts/make.py, scripts/render.mjs, scripts/setup.sh, src/art.js, examples/sher-chuha.json, LICENSE, VERIFICATION.md]
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build skills/code-video-studio (self-contained Claude plugin skill)
+        run: |
+          D=skills/code-video-studio
+          rm -rf "$D"; mkdir -p $D/scripts $D/src $D/examples
+          cp SKILL.md LICENSE VERIFICATION.md $D/
+          cp scripts/make.py scripts/render.mjs scripts/setup.sh $D/scripts/
+          cp src/art.js $D/src/
+          cp examples/sher-chuha.json $D/examples/
+          for f in SKILL.md scripts/make.py scripts/render.mjs scripts/setup.sh src/art.js examples/sher-chuha.json; do test -s $D/$f; done
+      - name: Commit packaged skill
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add skills
+          git diff --cached --quiet || { git commit -m "ci: refresh skills/code-video-studio package [skip ci]"; git push; }
